@@ -1,0 +1,35 @@
+# Datasets and checkpoints are not distributed; see README.
+data/
+*.pth
+*.ckpt
+*.h5
+*.hdf5
+*.pkl
+*.npz
+
+# Teacher caches
+cache/
+*_cache/
+teacher_cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+
+# Generated figures: regenerate with analysis/scripts/build_mlj_artifacts.py.
+# Remove these three lines if the released figures should be version-controlled.
+*.pdf
+*.png
+*.eps
+
+# Logs
+logs/
+*.log
