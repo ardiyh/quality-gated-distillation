@@ -61,7 +61,10 @@ those Table 8 and the leave-one-out check), `ab_sensitivity.json` (Tables 6–7,
 Fig. 3), `summary_chronos2_all_c168.json` (Table 9), and
 `combined_algorithm_benchmark_with_chronos2.csv` (Fig. 5). They live under
 `analysis/results/upstream/`. Anything in this repository can be recomputed from
-them; they themselves come from the training code in `src/`.
+them; they themselves come from the training code in `src/`. The ST-Chronos tree
+they were taken from is tagged `paper3-qgd-source` (commit `2302e8b`), so the
+upstream revision is named rather than implied — with the one documented
+exception that ACN-EV was reconciled forward from the revision artifacts.
 
 **2. A shipped artifact can be stale, and one was.** `build_gate_evidence()` reads teacher nMAE from a hardcoded table, and its ACN-EV entry sat one correction behind the paper for a while: it held the value from a teacher trained on a pre-fix adjacency graph. Recomputing the headline correlation from it gave r = 0.987 against the published 0.991. It is fixed, and the revision artifacts it was reconciled against are vendored under `analysis/results/upstream/revision_artifacts/` so the correction can be checked rather than taken on trust. `docs/RELEASE_BLOCKERS.md` has the full account. The remaining eight entries of that table are still a snapshot: verify before trusting, which is the whole point.
 
