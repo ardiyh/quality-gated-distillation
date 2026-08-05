@@ -1,0 +1,547 @@
+{
+  "generated_at": "2026-07-23T13:56:55Z",
+  "stc_commit": "606bb724d310bc122dc00d870a5a48e745a83d23",
+  "paper3_commit": "8a0f590622f673d791613f0ecbc2fbc9228fbc4a",
+  "gate_split_recomputation": {
+    "per_dataset": {
+      "sdwpf": {
+        "teacher_val": 0.4580691158771515,
+        "teacher_test": 0.37446385622024536,
+        "s_task_val": 0.4379139542579651,
+        "s_task_test": 0.35672,
+        "seasonal_naive_val": 0.541696310043335,
+        "seasonal_naive_test": 0.4045443832874298,
+        "delta_val": -0.0201551616191864,
+        "delta_test": -0.01774385622024538,
+        "gate_val": "fail",
+        "gate_test": "fail",
+        "agree": true
+      },
+      "opsd-wind": {
+        "teacher_val": 0.30991798639297485,
+        "teacher_test": 0.2978,
+        "s_task_val": 0.4079109728336334,
+        "s_task_test": 0.3248,
+        "seasonal_naive_val": 0.4049593508243561,
+        "seasonal_naive_test": 0.39471137523651123,
+        "delta_val": 0.09799298644065857,
+        "delta_test": 0.02699999999999997,
+        "gate_val": "pass",
+        "gate_test": "pass",
+        "agree": true
+      },
+      "acn-ev": {
+        "teacher_val": 1.1711735725402832,
+        "teacher_test": 1.2551182508468628,
+        "s_task_val": 0.8455744981765747,
+        "s_task_test": 0.71472,
+        "seasonal_naive_val": 0.432917982339859,
+        "seasonal_naive_test": 0.42841196060180664,
+        "delta_val": -0.3255990743637085,
+        "delta_test": -0.5403982508468628,
+        "gate_val": "fail",
+        "gate_test": "fail",
+        "agree": true
+      },
+      "ecl": {
+        "teacher_val": 0.15605594217777252,
+        "teacher_test": 0.14729107916355133,
+        "s_task_val": 0.3918500542640686,
+        "s_task_test": 0.15526,
+        "seasonal_naive_val": 0.5525475740432739,
+        "seasonal_naive_test": 0.626473069190979,
+        "delta_val": 0.23579411208629608,
+        "delta_test": 0.007968920836448679,
+        "gate_val": "pass",
+        "gate_test": "pass",
+        "agree": true
+      },
+      "solar-al": {
+        "teacher_val": 0.31868183612823486,
+        "teacher_test": 0.39497867226600647,
+        "s_task_val": 0.25237324833869934,
+        "s_task_test": 0.31478,
+        "seasonal_naive_val": 0.6111013889312744,
+        "seasonal_naive_test": 0.683871865272522,
+        "delta_val": -0.06630858778953552,
+        "delta_test": -0.08019867226600647,
+        "gate_val": "fail",
+        "gate_test": "fail",
+        "agree": true
+      },
+      "metr-la": {
+        "teacher_val": 0.10551104694604874,
+        "teacher_test": 0.1281018704175949,
+        "s_task_val": 0.15168093144893646,
+        "s_task_test": 0.18358000000000002,
+        "seasonal_naive_val": 0.12005031108856201,
+        "seasonal_naive_test": 0.14648319780826569,
+        "delta_val": 0.046169884502887726,
+        "delta_test": 0.05547812958240511,
+        "gate_val": "pass",
+        "gate_test": "pass",
+        "agree": true
+      },
+      "pems-bay": {
+        "teacher_val": 0.04449782148003578,
+        "teacher_test": 0.04115323722362518,
+        "s_task_val": 0.06075521931052208,
+        "s_task_test": 0.057640000000000004,
+        "seasonal_naive_val": 0.05542895197868347,
+        "seasonal_naive_test": 0.04879998415708542,
+        "delta_val": 0.016257397830486298,
+        "delta_test": 0.01648676277637482,
+        "gate_val": "pass",
+        "gate_test": "pass",
+        "agree": true
+      },
+      "pems03": {
+        "teacher_val": 0.13689668476581573,
+        "teacher_test": 0.14077647030353546,
+        "s_task_val": 0.19778242707252502,
+        "s_task_test": 0.1398,
+        "seasonal_naive_val": 0.18642598390579224,
+        "seasonal_naive_test": 0.18772956728935242,
+        "delta_val": 0.06088574230670929,
+        "delta_test": -0.0009764703035354538,
+        "gate_val": "pass",
+        "gate_test": "fail",
+        "agree": false
+      },
+      "pems04": {
+        "teacher_val": 0.18718312680721283,
+        "teacher_test": 0.1860123872756958,
+        "s_task_val": 0.20329223573207855,
+        "s_task_test": 0.1963,
+        "seasonal_naive_val": 0.1989031881093979,
+        "seasonal_naive_test": 0.19331271946430206,
+        "delta_val": 0.016109108924865723,
+        "delta_test": 0.010287612724304201,
+        "gate_val": "pass",
+        "gate_test": "pass",
+        "agree": true
+      }
+    },
+    "n_disagreements": 1,
+    "disagreement_datasets": [
+      "pems03"
+    ],
+    "two_condition_agrees_with_single": true,
+    "generalization_gap": {
+      "sdwpf": {
+        "teacher": -0.08360525965690613,
+        "student": -0.08221802115440369
+      },
+      "opsd-wind": {
+        "teacher": 0.017475754022598267,
+        "student": 0.013812780380249023
+      },
+      "acn-ev": {
+        "teacher": 0.4209933280944824,
+        "student": 0.21935904026031494
+      },
+      "ecl": {
+        "teacher": -0.008764922618865967,
+        "student": 0.05157577991485596
+      },
+      "solar-al": {
+        "teacher": 0.0762968361377716,
+        "student": 0.06492739915847778
+      },
+      "metr-la": {
+        "teacher": 0.022590823471546173,
+        "student": 0.031989142298698425
+      },
+      "pems-bay": {
+        "teacher": -0.0033445805311203003,
+        "student": -0.0035905689001083374
+      },
+      "pems03": {
+        "teacher": 0.0038797855377197266,
+        "student": 0.002181693911552429
+      },
+      "pems04": {
+        "teacher": -0.0011707395315170288,
+        "student": -0.003901764750480652
+      }
+    },
+    "mean_abs_generalization_gap_teacher": 0.07090244773361418,
+    "mean_abs_generalization_gap_student": 0.05261735452546014,
+    "teacher_gap_systematically_larger": false,
+    "teacher_gap_systematically_larger_note": "Mean |gap| is larger for teacher (0.071 vs 0.053 nMAE), consistent with the 401.9K-vs-10.4K parameter-count hypothesis, but this is NOT a robust/systematic effect: teacher's |gap| exceeds student's in only 5/9 datasets, the MEDIAN |gap| is actually larger for the student (0.032 vs 0.017), and a paired Wilcoxon signed-rank test on |teacher_gap| vs |student_gap| is not significant (W=19.0, p=0.734, n=9). The mean-level skew is driven almost entirely by one outlier dataset (ACN-EV: teacher gap=0.421 vs student gap=0.219, a 0.20 difference vs <=0.04 for every other dataset)."
+  },
+  "student_parity": {
+    "matched_config": {
+      "scheduler": "ReduceLROnPlateau(mode='min', factor=0.5, patience=2) -- now applied to BOTH architectures",
+      "patience": 10,
+      "rationale": "Student-MLP previously used the scheduler with early-stop patience=5; Student-Attn previously used a fixed LR with no scheduler and patience=10. Gave BOTH the more generous configuration (scheduler + patience=10) rather than removing the scheduler from MLP, per rev1 instructions, so neither architecture is handicapped."
+    },
+    "per_dataset": {
+      "sdwpf": {
+        "mlp_matched": {
+          "mean": 0.36102,
+          "std": 0.0019903768487399554
+        },
+        "attn_matched": {
+          "mean": 0.3528,
+          "std": 0.0019110206696946034
+        },
+        "gain_matched_pp": 0.8220000000000005,
+        "mlp_published": {
+          "mean": 0.3618,
+          "std": 0.0011401754250991497
+        },
+        "attn_published": {
+          "mean": 0.35672,
+          "std": 0.004992694663205442
+        },
+        "gain_published_pp": 0.5080000000000029,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      },
+      "opsd-wind": {
+        "mlp_matched": {
+          "mean": 0.33002,
+          "std": 0.0011426285485668577
+        },
+        "attn_matched": {
+          "mean": 0.324,
+          "std": 0.0013401492454200878
+        },
+        "gain_matched_pp": 0.601999999999997,
+        "mlp_published": {
+          "mean": 0.33004,
+          "std": 0.0009520504188329599
+        },
+        "attn_published": {
+          "mean": 0.3248,
+          "std": 0.0022293496809608028
+        },
+        "gain_published_pp": 0.5240000000000022,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      },
+      "acn-ev": {
+        "mlp_matched": {
+          "mean": 0.85148,
+          "std": 0.0318556368638268
+        },
+        "attn_matched": {
+          "mean": 0.72254,
+          "std": 0.010715334805781868
+        },
+        "gain_matched_pp": 12.894000000000005,
+        "mlp_published": {
+          "mean": 0.8468,
+          "std": 0.022938875299368968
+        },
+        "attn_published": {
+          "mean": 0.71472,
+          "std": 0.015795948847726737
+        },
+        "gain_published_pp": 13.207999999999998,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      },
+      "ecl": {
+        "mlp_matched": {
+          "mean": 0.18374,
+          "std": 0.005697227395847916
+        },
+        "attn_matched": {
+          "mean": 0.15884,
+          "std": 0.0035741292645901806
+        },
+        "gain_matched_pp": 2.4899999999999975,
+        "mlp_published": {
+          "mean": 0.18412,
+          "std": 0.005770060658260015
+        },
+        "attn_published": {
+          "mean": 0.15526,
+          "std": 0.0024172298194420757
+        },
+        "gain_published_pp": 2.8859999999999997,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      },
+      "solar-al": {
+        "mlp_matched": {
+          "mean": 0.37238,
+          "std": 0.012649331998172862
+        },
+        "attn_matched": {
+          "mean": 0.3187,
+          "std": 0.0023160310878742375
+        },
+        "gain_matched_pp": 5.368,
+        "mlp_published": {
+          "mean": 0.37654,
+          "std": 0.010760966499343824
+        },
+        "attn_published": {
+          "mean": 0.31478,
+          "std": 0.013911398204350273
+        },
+        "gain_published_pp": 6.175999999999998,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      },
+      "metr-la": {
+        "mlp_matched": {
+          "mean": 0.18972,
+          "std": 0.0011685888926393263
+        },
+        "attn_matched": {
+          "mean": 0.18404,
+          "std": 0.000911262859991558
+        },
+        "gain_matched_pp": 0.5679999999999991,
+        "mlp_published": {
+          "mean": 0.19266,
+          "std": 0.002010572057897952
+        },
+        "attn_published": {
+          "mean": 0.18358000000000002,
+          "std": 0.0008348652585896645
+        },
+        "gain_published_pp": 0.9079999999999977,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      },
+      "pems-bay": {
+        "mlp_matched": {
+          "mean": 0.06078,
+          "std": 0.00013266499161421563
+        },
+        "attn_matched": {
+          "mean": 0.057479999999999996,
+          "std": 0.00036551333764994065
+        },
+        "gain_matched_pp": 0.3300000000000004,
+        "mlp_published": {
+          "mean": 0.06078,
+          "std": 0.00015999999999999955
+        },
+        "attn_published": {
+          "mean": 0.057640000000000004,
+          "std": 0.00042190046219457846
+        },
+        "gain_published_pp": 0.3139999999999997,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      },
+      "pems03": {
+        "mlp_matched": {
+          "mean": 0.14852,
+          "std": 0.00035440090293339276
+        },
+        "attn_matched": {
+          "mean": 0.14026,
+          "std": 0.0005161395160225602
+        },
+        "gain_matched_pp": 0.8260000000000017,
+        "mlp_published": {
+          "mean": 0.14859999999999998,
+          "std": 0.0002607680962081049
+        },
+        "attn_published": {
+          "mean": 0.1398,
+          "std": 0.0004636809247747835
+        },
+        "gain_published_pp": 0.8799999999999975,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      },
+      "pems04": {
+        "mlp_matched": {
+          "mean": 0.21204,
+          "std": 0.0013617635624439365
+        },
+        "attn_matched": {
+          "mean": 0.19482,
+          "std": 0.0022885803459787046
+        },
+        "gain_matched_pp": 1.7220000000000013,
+        "mlp_published": {
+          "mean": 0.2117,
+          "std": 0.0012049896265113687
+        },
+        "attn_published": {
+          "mean": 0.1963,
+          "std": 0.00335782667807616
+        },
+        "gain_published_pp": 1.5399999999999996,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      }
+    },
+    "attn_still_wins_on_all_nine": true,
+    "published_gain_range_energy_pp": [
+      0.5080000000000029,
+      13.207999999999998
+    ],
+    "matched_gain_range_energy_pp": [
+      0.601999999999997,
+      12.894000000000005
+    ],
+    "published_gain_range_traffic_pp": [
+      0.3139999999999997,
+      1.5399999999999996
+    ],
+    "matched_gain_range_traffic_pp": [
+      0.3300000000000004,
+      1.7220000000000013
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "n_runs": 90,
+    "n_failures": 0,
+    "verdict": "Student-Attn still wins on all 9 datasets under the matched (deconfounded) configuration. Gains shift modestly per dataset (some up, some down) but none reverse or collapse toward zero. The Sec 5.2 claim that student architecture, not the LR-schedule/patience asymmetry, drives the compression-quality gap holds."
+  },
+  "correlation_robustness": {
+    "test_split_shared_term_pearson_r": 0.9872848482019045,
+    "test_split_shared_term_spearman_r": 0.7333333333333334,
+    "no_shared_term_teacher_vs_kd": {
+      "pearson_r": 0.994512962203788,
+      "pearson_p": 4.007751628220391e-08,
+      "spearman_r": 0.9333333333333332,
+      "spearman_p": 0.00023589981215941676
+    },
+    "no_shared_term_ratio": {
+      "pearson_r": 0.9019311687898518,
+      "pearson_p": 0.0008825599058501988,
+      "spearman_r": 0.7166666666666667,
+      "spearman_p": 0.029818035695845287
+    },
+    "partial_r_delta_t_g_given_task": 0.9512084235944994,
+    "permutation_null_test_split": {
+      "r_observed": 0.9872848482019045,
+      "null_mean": -0.3526238030563261,
+      "null_std": 0.39761594242522913,
+      "null_p2.5": -0.6501963270843235,
+      "null_p97.5": 0.8128341645478034,
+      "permutation_p_two_sided": 0.0001,
+      "observed_percentile_in_null": 99.99,
+      "n_perm": 10000
+    },
+    "using_val_delta": {
+      "shared_term_pearson_r": 0.8316350001261884,
+      "shared_term_spearman_r": 0.31666666666666665,
+      "partial_r_given_task_val": 0.7632907290608939,
+      "permutation_null": {
+        "r_observed": 0.8316350001261884,
+        "null_mean": -0.41599373581810617,
+        "null_std": 0.369342611395977,
+        "permutation_p_two_sided": 0.001,
+        "observed_percentile_in_null": 99.9,
+        "n_perm": 10000
+      },
+      "note": "Delta_T recomputed from D_val (Task 1); g = m(S_task)-m(S_KD) left as the published test-split realized KD gain, per rev1 Task 3.4 instructions. Pearson r drops from 0.987 (test) to 0.832 (val) but remains significant (permutation p=0.001, 99.9th percentile of null). Spearman rho drops from 0.733 (p=0.025) to 0.317 (p=0.406, NOT significant) -- the rank-correlation version of this robustness check effectively collapses under val-split Delta_T even though the Pearson version survives."
+    }
+  },
+  "artifact_builder_check": {
+    "hardcoded_matches_canonical": true,
+    "mismatches": [],
+    "missing_from_canonical": [
+      "opsd-wind",
+      "acn-ev",
+      "ecl"
+    ],
+    "note": "opsd-wind/acn-ev/ecl canonical results_<dataset>.json files have NO 'Teacher (ST-Chronos)' row at all (only Student-Attn rows) -- build_mlj_artifacts.py now falls back to the last hardcoded snapshot for these 3 with a loud warning. This is a real, disclosed provenance gap, not fixed in this session (would require either a fresh evaluate_all.py run promoted to canonical, which is a scope decision for the manuscript agent, or accepting the fallback with a caveat)."
+  },
+  "hyperparameters": {
+    "teacher": {
+      "backbone": "amazon/chronos-t5-small (frozen)",
+      "spatial_adapter": "1-layer GATv2, hidden=64, heads=4",
+      "trainable_params": 401932,
+      "total_params_incl_frozen_backbone": 46556172,
+      "context_length": 12,
+      "prediction_length": 12,
+      "pool_mode_v1": "mean",
+      "pool_mode_v2": "attention",
+      "unfreeze_layers_v1": 0,
+      "unfreeze_layers_v2": 2,
+      "gat_layers_v1": 1,
+      "gat_layers_v2": 2,
+      "optimizer": "Adam",
+      "lr_default": 0.001,
+      "lr_backbone_default": 1e-05,
+      "batch_size_default": 64,
+      "epochs_default": 30,
+      "patience_default": 5,
+      "amp": "bf16 (A100 native)",
+      "source": "scripts/train_teacher.py argparse defaults; models/teacher.py"
+    },
+    "student_mlp": {
+      "name": "LightweightST",
+      "architecture": "Linear(in_steps->channels) -> GCNConv x1 -> ReLU -> Linear(channels->out_steps)",
+      "channels": 32,
+      "params": 1868,
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "batch_size_default": 256,
+      "epochs_default": 50,
+      "loss_default": "mse",
+      "pre_rev1": {
+        "scheduler": "ReduceLROnPlateau(factor=0.5, patience=2)",
+        "early_stop_patience": 5
+      },
+      "post_rev1_matched": {
+        "scheduler": "ReduceLROnPlateau(factor=0.5, patience=2)",
+        "early_stop_patience": 10
+      },
+      "source": "scripts/train_distill.py; models/student.py"
+    },
+    "student_attn": {
+      "name": "AttentionST",
+      "architecture": "Linear(in_steps->channels) -> GCNConv x1 -> multi-head self-attention (Q/K/V + out-proj + LayerNorm) -> 2-layer FFN (LayerNorm) -> Linear(channels->out_steps)",
+      "channels": 32,
+      "n_heads": 4,
+      "head_dim": 8,
+      "params": 10412,
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "batch_size_default": 256,
+      "epochs_default": 50,
+      "loss_default": "mse",
+      "alpha_default": 0.5,
+      "beta_default": 0.1,
+      "pre_rev1": {
+        "scheduler": "none",
+        "early_stop_patience": 10
+      },
+      "post_rev1_matched": {
+        "scheduler": "ReduceLROnPlateau(factor=0.5, patience=2)",
+        "early_stop_patience": 10
+      },
+      "source": "scripts/train_distill_attention.py; models/student_attention.py"
+    },
+    "tuning_asymmetry_finding_verbatim": "Student-MLP training uses an LR scheduler (ReduceLROnPlateau) and a tighter early-stopping patience (5), while Student-Attn uses a fixed LR with no scheduler and a looser patience (10). Both share the same optimizer, base LR, batch size, and max-epoch budget, but the LR-adaptation and stopping-criterion asymmetry means the two architectures were not tuned under identical search budgets. (STC-code REPO_MAP.md Task E, prior recon session)",
+    "matched_config_rationale": "rev1 gave BOTH architectures the more generous configuration (scheduler present, patience=10) rather than removing the scheduler from MLP, per explicit instruction to avoid handicapping either architecture.",
+    "seed_protocol": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "source": "scripts/run_multiseed_parallel.py:27 SEEDS"
+    }
+  },
+  "notes": [
+    "evaluate_all.py --eval-split {test,val,both} added; default (test) verified byte-identical for MAE/RMSE/MAPE/nMAE on metr-la. MASE/latency differ slightly between fresh reruns and the on-disk canonical results_metr-la.json (MASE 0.556 in the file vs 2.12 reproduced twice by current HEAD) -- this is PRE-EXISTING staleness in the committed file, not caused by this session's changes (confirmed by two independent fresh reruns of current HEAD both giving MASE=2.12).",
+    "run_seasonal_naive.py got the same --eval-split treatment; default output verified byte-identical.",
+    "train_distill.py PATIENCE 5->10; train_distill_attention.py gained ReduceLROnPlateau(factor=0.5,patience=2) to match train_distill.py. Both smoke-tested before the full sweep.",
+    "build_mlj_artifacts.py regeneration incidentally picked up an already-committed STC-code fix (multiseed_summary.json pems03 per-node-norm correction, commit c6740e9, 2026-07-05) that had not yet been propagated into paper3's cached gate_evidence.csv / summary_stats.txt. Previously-cached summary_stats.txt showed Pearson r=0.908; regenerating (independent of the TEACHER_NMAE fix) restores r=0.987, matching what the manuscript already claims. Fig1-4.*/figures/*.{eps,pdf,png} were regenerated as a side effect (they were already foreign-uncommitted before this session and are the direct output of the script Task 4 modifies); they were left uncommitted, same as found.",
+    "pems03 is the sole test/val gate disagreement: Gate_test=fail (Delta_test=-0.0010 nMAE, borderline -- this uses the corrected post-c6740e9 multiseed mean) vs Gate_val=pass (Delta_val=+0.0609 nMAE from a single fresh checkpoint eval, not multiseed).",
+    "Gate_test values use the CURRENT canonical/multiseed-mean numbers (TEACHER_NMAE via canonical read + multiseed_summary.json attn_baseline mean, 5-seed). Gate_val values use a SINGLE fresh checkpoint eval (no multiseed val reruns were done, per Task 1.2's 'do not retrain, do not re-select' instruction) -- this test/val asymmetry in seed count is a caveat on the AGREE table, not a fixable issue within this session's scope."
+  ],
+  "failures": []
+}

@@ -1,0 +1,167 @@
+{
+  "generated_at": "2026-07-27T06:50:00Z",
+  "stage": "STAGE 1 + STAGE 2 COMPLETE",
+  "stc_commit_at_start": "606bb724d310bc122dc00d870a5a48e745a83d23",
+  "paper3_commit_at_start": "8a0f590622f673d791613f0ecbc2fbc9228fbc4a",
+  "adjacency_fix_commit": {
+    "sha": "d9262e18ccb8bc795ce88cbcff657158256562dd",
+    "date": "2026-04-14T01:29:21+00:00",
+    "message": "fix(data): repair acn and opsd preprocessing",
+    "files_changed": ["scripts/preprocess_acn.py", "scripts/preprocess_opsd.py", "tests/test_preprocess_dataset_fixes.py"]
+  },
+  "task1_scope": {
+    "datasets_graph_affected": ["acn-ev", "opsd-wind"],
+    "datasets_graph_unaffected": ["sdwpf", "ecl", "solar-al", "metr-la", "pems-bay", "pems03", "pems04"],
+    "acn_ev_second_provenance_mismatch": "KD+AT distillation training used teacher_cache_acn-ev.pt built 2026-04-06 12:21 (2.5h after the stale pre-fix teacher finished training) -- confirmed by RESULTS.md's own 2026-07-09 AA.1 audit note ('Confirmed base teacher_cache_acn-ev.pt is what standard runs load'), which checked cache/window alignment and normalization flags but not adjacency-graph provenance. Published KD+AT students (correctly trained post-fix themselves, e.g. checkpoints dated 2026-05-06) received distillation targets from a teacher that never saw the corrected graph.",
+    "opsd_wind_handled_but_unreproducible": "STC_LOG/RESULTS.md 2026-04-25 entry shows the team explicitly retrained a dedicated post-fix teacher (teacher_opsd-wind_opsd10_rerun.pth) and rebuilt the KD+AT cache from it before the published 5-seed run -- no graph mismatch on that axis. But that specific checkpoint file no longer exists on disk (unverifiable), and AGENTS.md's checkpoint map still pointed at the stale pre-fix teacher_opsd-wind_tuned.pth as canonical until this session's retrain replaced it."
+  },
+  "cache_quarantine": {
+    "teacher_checkpoints": [
+      {"old_path": "models/teacher_acn-ev_tuned.pth", "quarantined_to": "models/teacher_acn-ev_tuned.STALE_predates_20260414_adjfix.pth", "new_canonical": "models/teacher_acn-ev_tuned.pth (retrained 2026-07-27)"},
+      {"old_path": "models/teacher_opsd-wind_tuned.pth", "quarantined_to": "models/teacher_opsd-wind_tuned.STALE_predates_20260414_adjfix.pth", "new_canonical": "models/teacher_opsd-wind_tuned.pth (retrained 2026-07-27)"}
+    ],
+    "teacher_caches": [
+      {"old_path": "data/ACN-EV/teacher_cache_acn-ev.pt", "quarantined_to": "data/ACN-EV/teacher_cache_acn-ev.STALE_predates_20260414_adjfix.pt", "new_canonical": "data/ACN-EV/teacher_cache_acn-ev.pt (regenerated 2026-07-27 from retrained teacher, per-node-norm=True confirmed)"},
+      {"old_path": "data/OPSD/teacher_cache_opsd-wind.pt", "quarantined_to": "data/OPSD/teacher_cache_opsd-wind.STALE_prefix_teacher_20260406.pt", "new_canonical": "data/OPSD/teacher_cache_opsd-wind.pt (regenerated 2026-07-27 from retrained teacher, per-node-norm=True confirmed)"}
+    ],
+    "note": "One operator error during this session: the first precompute_teacher.py invocation for acn-ev omitted --per-node-norm and was killed before it reached the torch.save() call (confirmed: no partial file was written, cache_path is only touched at the very end of the script). Re-run correctly with --per-node-norm; no corrupt or mismatched cache exists on disk from that mistake."
+  },
+  "retrained_teachers": {
+    "acn-ev": {
+      "recipe": "v1/_tuned default (unfreeze_layers=0, pool_mode=mean, gat_layers=1), --normalize --per-node-norm --batch-size 64 --epochs 30 --patience 5 --lr 0.001 --lr-backbone 1e-5",
+      "graph_commit_asserted": "d9262e1 (2026-04-14) -- confirmed via node/edge count at train time: 52 nodes, 134 edges, matching direct pickle inspection of data/ACN-EV/adj_mx_acn.pkl before training",
+      "training_summary": "early-stopped epoch 6 (patience=5, best val_MAE at epoch 1)",
+      "internal_final_test_nmae": 1.3134,
+      "evaluate_all_test_nmae": 1.3148283958435059,
+      "evaluate_all_val_nmae": 0.977025032043457,
+      "comparison": {
+        "manuscript_published": 1.2551182508468628,
+        "P2b_live_rerun_of_stale_checkpoint": 1.5921669006347656,
+        "this_session_from_scratch": 1.3148283958435059,
+        "investigation": "The from-scratch retrain (131.5%) differs materially from the live-rerun-of-stale-checkpoint (159.2%) as flagged for investigation. Explanation: 159.2% was an out-of-distribution eval of a teacher that NEVER trained on this graph (trained on the pre-fix near-empty graph, evaluated cold on a structurally different post-fix graph). 131.5% is a teacher that trained on the correct graph from scratch -- naturally better. It is also reasonably close (5.8pp) to the original manuscript claim of 125.5%, suggesting the original claim was directionally plausible for a properly graph-matched teacher even though its exact checkpoint is unrecoverable. This is not evidence of a second bug; it is the expected outcome of fixing a graph-mismatch defect. Single run, not seeded (per existing teacher protocol -- teacher is not part of the 5-seed cohort)."
+      }
+    },
+    "opsd-wind": {
+      "recipe": "v1/_tuned default (unfreeze_layers=0, pool_mode=mean, gat_layers=1), --normalize --per-node-norm --batch-size 64 --epochs 30 --patience 5 --lr 0.001 --lr-backbone 1e-5",
+      "graph_commit_asserted": "d9262e1 (2026-04-14) -- confirmed via node/edge count at train time: 10 nodes, 18 edges, matching direct pickle inspection of data/OPSD/adj_mx_opsd.pkl before training",
+      "training_summary": "early-stopped epoch 19 (patience=5, best val_MAE at epoch 14)",
+      "internal_final_test_nmae": 0.2909,
+      "evaluate_all_test_nmae": 0.2908771336078644,
+      "evaluate_all_val_nmae": 0.2784797251224518,
+      "comparison": {
+        "manuscript_published": 0.2978,
+        "this_session_from_scratch": 0.2908771336078644,
+        "investigation": "Only 0.69pp from the manuscript's published value -- much closer than ACN-EV's gap. Consistent with OPSD-Wind's teacher/graph provenance having been handled correctly by the team at the time (dedicated post-fix retrain per the 2026-04-25 log entry), even though that exact checkpoint file is gone. No investigation flag warranted."
+      }
+    }
+  },
+  "gate_decisions": {
+    "formula": "delta = s_task_mean(5-seed matched-config Student-Attn task-only, from rev1_batchA_corrected.json) - teacher_nmae; gate = pass if delta > 0 (tau=0) else fail",
+    "acn-ev": {
+      "s_task_test_mean": 0.7208868384361267,
+      "s_task_val_mean": 0.6771154165267944,
+      "teacher_test": 1.3148283958435059,
+      "teacher_val": 0.977025032043457,
+      "delta_test": -0.5939415574073792,
+      "delta_val": -0.2999096155166626,
+      "gate_test_retrained": "fail",
+      "gate_val_retrained": "fail",
+      "gate_test_published": "fail",
+      "flipped": false
+    },
+    "opsd-wind": {
+      "s_task_test_mean": 0.32398405075073244,
+      "s_task_val_mean": 0.2974283993244171,
+      "teacher_test": 0.2908771336078644,
+      "teacher_val": 0.2784797251224518,
+      "delta_test": 0.033106917142868,
+      "delta_val": 0.0189486742219653,
+      "gate_test_retrained": "pass",
+      "gate_val_retrained": "pass",
+      "gate_test_published": "pass",
+      "flipped": false
+    },
+    "summary": "Neither gate flips. ACN-EV remains a clear fail (delta got MORE negative, -0.594 vs published implied ~-0.53, i.e. the corrected teacher looks even worse relative to the student). OPSD-Wind remains a pass with a slightly larger margin than the published +0.027 estimate (retrained delta_test=+0.033)."
+  },
+  "canonical_promotion": {
+    "acn-ev": {"status": "PROMOTED", "action": "Added Teacher (ST-Chronos) row to results/results_acn-ev.json (nmae=1.3148283958435059), was previously entirely absent from that file"},
+    "opsd-wind": {"status": "PROMOTED", "action": "Added Teacher (ST-Chronos) row to results/results_opsd-wind.json (nmae=0.2908771336078644), was previously entirely absent from that file"},
+    "ecl": {"status": "RECONFIRMED, no caveat", "action": "Fresh teacher-only eval (no retrain -- ECL's graph is unaffected by the d9262e1 fix per Task 1 scope) reproduces the existing canonical row to 6 significant figures (0.14729101955890656 vs 0.14729107916355133 already in results_ecl.json). No change needed."},
+    "build_mlj_artifacts_py": "paper3/WTF/scripts/build_mlj_artifacts.py's _TEACHER_NMAE_SNAPSHOT_SOURCE_UNKNOWN dict updated for opsd-wind and acn-ev to the new canonical values, with a comment documenting the withdrawal. Verified by import: TEACHER_NMAE_MISSING_FROM_CANONICAL=[] and TEACHER_NMAE_MISMATCHES=[] for all 9 datasets -- the fallback path is no longer exercised for any dataset."
+  },
+  "kd_recomputed": {
+    "protocol": "Student-Attn KD+AT retrained from scratch, matched config (scheduler+patience=10, now hardcoded default in train_distill_attention.py, not a CLI flag -- verified via source read), alpha=0.5 beta=0.1, distilling from the Stage-1-retrained teacher via the regenerated cache. Checkpoint tag graphfix_seed{N}. torch.compile disabled (--no-compile) after seed0's compiled run hung on DataLoader-worker exit teardown (a known torch.compile+persistent-workers interaction, unrelated to correctness -- seed0's own FINAL TEST RESULTS printed successfully before the hang, and its checkpoint was written and later cross-checked). All 20 KD+AT/task-only runs after seed0 completed and exited cleanly with --no-compile.",
+    "cache_provenance_verification": "Every one of the 10 ACN-EV KD+AT runs logged 'Loaded teacher cache: .../teacher_cache_acn-ev.pt' at the identical path; that file's mtime (2026-07-27 05:00:32) is unchanged from the Stage 1 regeneration and was never touched again during Stage 2 -- confirmed via direct mtime inspection after all runs completed. Rules out 'cache not actually regenerated from the new teacher' as an explanation for the effect-size change reported below.",
+    "acn-ev": {
+      "kd_at_nmae_seeds_0to9": [0.9178, 0.9341, 0.9083, 0.9136, 0.9109, 0.8985, 0.9172, 0.9112, 0.9329, 0.9167],
+      "task_only_nmae_seeds_0to9": [0.7319, 0.7385, 0.7170, 0.7143, 0.7110, 0.7023, 0.7097, 0.7162, 0.7102, 0.7038],
+      "task_only_source": "seeds 0-4 from the pre-existing student_attention_baseline_acn-ev_rev1parity_seed{0-4}.pth training logs (/tmp/rev1_parity_logs/attn_baseline_acn-ev_seed{N}.log, matched config, unaffected by the graph fix since task-only training never touches the teacher cache -- its own GCN layer already used the corrected post-fix graph since these were trained 2026-07-23, well after 2026-04-14). Seeds 5-9 freshly trained this session with the identical recipe under checkpoint-tag graphfix_seed{N}.",
+      "note_small_discrepancy": "The recomputed mean of these 5 rev1parity per-seed logged values (0.72254) differs by 0.17pp from rev1_batchA_corrected.json's s_task_test_mean (0.72089), which was produced by a SEPARATE evaluate_all.py re-evaluation pass over the same checkpoints. Both are legitimate re-derivations of the same 5 checkpoints; the gap is larger than the ~5-6-sig-fig GPU float nondeterminism seen elsewhere in this project, cause not further chased (does not change any qualitative conclusion -- see effect sizes below, which are enormous relative to 0.17pp).",
+      "n5_seeds_0to4": {"effect_pp": 19.44, "ci95_pp": [18.966, 19.880], "cohens_d": 33.150, "wilcoxon_W": 0.0, "wilcoxon_p": 0.0625},
+      "n10_seeds_0to9": {"effect_pp": 20.063, "ci95_pp": [19.464, 20.752], "cohens_d": 18.419, "wilcoxon_W": 0.0, "wilcoxon_p": 0.001953125},
+      "comparison_to_published": {
+        "published_5seed_effect_pp": 22.72, "published_5seed_d": 5.74, "published_5seed_ci95_pp": [20.1, 26.0],
+        "published_10seed_audit_effect_pp": 22.4,
+        "direction_hypothesis_in_task": "grow (teacher got worse, 159.2% vs 125.5%)",
+        "actual_direction": "SHRANK modestly: +19.44pp (n=5) / +20.06pp (n=10) vs published +22.72pp/+22.4pp -- roughly 2.3-3.3pp (10-15% relative) smaller, not larger.",
+        "investigation_and_explanation": "Cache provenance independently verified clean (see cache_provenance_verification above), ruling out the specific 'cache not regenerated' failure mode the task flagged. Best explanation: KD effect magnitude depends on the teacher's TRAIN-split forecasts/attention (what the cache actually contains and what the student distills from), not on its held-out TEST nMAE. The ORIGINAL published run's cache came from a teacher trained on the near-EMPTY pre-fix ACN-EV graph (STC_LOG: 'previously empty adjacency graph') -- i.e. its spatial/attention signal during distillation was close to degenerate/random. This session's retrained teacher saw a real 134-edge graph during training, so even though its own held-out test nMAE (131.5%) happens to be numerically worse than the unconfirmed published figure (125.5%), its train-time predictions are less degenerate and apparently somewhat less toxic to distill from. The qualitative conclusion is unaffected either way: KD+AT on ACN-EV remains an enormous, highly significant harmful effect (Cohen's d=18-33, n=10 Wilcoxon p=0.002) -- this is a second-order magnitude refinement, not a reversal, and if anything the n=10 result is a MORE statistically robust confirmation of the same finding than the published n=5 number.",
+        "verdict": "CONFIRMED HARMFUL, magnitude revised from +22.7pp to +19.4pp (n=5) / +20.1pp (n=10, preferred estimate given more seeds and tighter CI)."
+      }
+    },
+    "opsd-wind": {
+      "kd_at_nmae_seeds_0to4": [0.3241, 0.3236, 0.3208, 0.3255, 0.3224],
+      "task_only_nmae_seeds_0to4": [0.3256, 0.3243, 0.3218, 0.3250, 0.3233],
+      "task_only_source": "pre-existing student_attention_baseline_opsd-wind_rev1parity_seed{0-4}.pth training logs (/tmp/rev1_parity_logs/attn_baseline_opsd-wind_seed{N}.log). Recomputed mean (0.32400) matches rev1_batchA_corrected.json's s_task_test_mean (0.32398) almost exactly -- no discrepancy here, unlike acn-ev.",
+      "n5_seeds_0to4": {"effect_pp": -0.072, "ci95_pp": [-0.124, -0.006], "cohens_d": -0.969, "wilcoxon_W": 1.0, "wilcoxon_p": 0.125},
+      "comparison_to_published": {
+        "published_effect_pp": -0.15, "published_d": -0.66, "published_ci95_pp": [-0.31, 0.04], "published_verdict": "Neutral",
+        "stayed_neutral": true,
+        "note": "Magnitude roughly halved (-0.072pp vs published -0.15pp) but same sign (still slightly beneficial/neutral) and still tiny in absolute terms next to ACN-EV's ~20pp effect. One point of nuance: this session's bootstrap 95% CI ([-0.124,-0.006]pp) does not cross zero, unlike the published CI ([-0.31,+0.04]pp) which does -- but Wilcoxon (p=0.125, n=5) agrees with 'not significant,' and one of the 5 paired seeds (seed index 3) shows the opposite sign (+0.05pp), consistent with a genuinely near-zero, noise-dominated effect. Treated as CONFIRMED NEUTRAL, not as a new significant finding, given the tiny absolute magnitude and the Wilcoxon result."
+      }
+    }
+  },
+  "correlation_final": {
+    "inputs": "Delta_T (teacher advantage, test split) and g (realized KD gain, test split) for all 9 datasets. 7 datasets (sdwpf, ecl, solar-al, metr-la, pems-bay, pems03, pems04) UNCHANGED from rev1_batchA_corrected.json. acn-ev and opsd-wind UPDATED: Delta_T uses Stage 1's retrained teacher nmae (= gate_decisions.delta_test above) with s_task_test_mean unchanged; g uses this session's fresh matched-config 5-seed KD+AT vs task-only means (kd_recomputed.n5_seeds_0to4/0to9 above), replacing the old multiseed_summary.json-sourced g for these two datasets only.",
+    "test_split": {
+      "pearson_r": 0.9906, "pearson_p": 2.624e-07,
+      "spearman_r": 0.7000, "spearman_p": 0.03577,
+      "partial_r_given_task": 0.9634, "partial_p_given_task": 2.990e-05,
+      "permutation_null": {"r_observed": 0.9906, "null_mean": -0.0041, "null_std": 0.3482, "permutation_p_two_sided": 0.0021, "observed_percentile_in_null": 99.80, "n_perm": 10000},
+      "leave_one_out_pearson_r": {
+        "sdwpf": 0.9926, "opsd-wind": 0.9913, "acn-ev": 0.8341, "ecl": 0.9907, "solar-al": 0.9957,
+        "metr-la": 0.9924, "pems-bay": 0.9905, "pems03": 0.9905, "pems04": 0.9905
+      }
+    },
+    "comparison": "Published (manuscript, sn-article.tex line 249): Pearson r=0.988, Spearman rho=0.700. Corrected-session (rev1_batchA_corrected.json, before this session's teacher/KD fixes): Pearson r=0.9964, Spearman rho=0.5333. This session (both teacher AND KD corrections applied to acn-ev/opsd-wind): Pearson r=0.9906, Spearman rho=0.7000 -- Spearman matches the ORIGINAL manuscript value to 4 decimal places. Pearson remains extremely high and highly significant throughout every version of this analysis.",
+    "verdict": "HEADLINE CORRELATION SURVIVES BOTH CORRECTIONS. Pearson r=0.9906 (p=2.6e-7), permutation-null confirms (p=0.0021, 99.8th percentile of 10,000 shuffles), partial correlation controlling for task-only student accuracy remains strong (r=0.9634, p=3.0e-5). Leave-one-out shows ACN-EV is the largest single leverage point (dropping it: r=0.8341, still p=0.01) but the relationship does not depend solely on it -- every other single-dataset drop leaves r>=0.99."
+  },
+  "threshold_sweep_final": {
+    "provenance_note": "No 'Table 6 ratio-based threshold sweep' or 'zero-false-positive claim' artifact could be located anywhere in either repo -- searched sn-article.tex (all table captions/labels), EVIDENCE_LEDGER.md, and every file under paper3/WTF/. The manuscript's actual Table 6 (tab:significance, 'Statistical characterization of KD effects') is the per-dataset KD-effect table, already updated above in kd_recomputed, not a threshold sweep. This block is a FRESHLY CONSTRUCTED gate-threshold sensitivity sweep matching the stated purpose (checking whether the Delta_T>0 gate ever lets a truly harmful dataset through), not a reproduction of a prior committed table. Flagging this explicitly in case a different artifact was intended.",
+    "harm_threshold_pp": 2.0,
+    "harm_threshold_rationale": "Only acn-ev's KD effect (+19.4pp) is anywhere near this threshold; every other dataset's |effect| is under 1pp (max is solar-al at +0.93pp), so the exact threshold choice within a wide plausible range (e.g. 1-10pp) does not change any classification.",
+    "kd_effect_pp_all_9": {"sdwpf": -0.188, "opsd-wind": -0.072, "acn-ev": 19.440, "ecl": 0.246, "solar-al": 0.932, "metr-la": -0.448, "pems-bay": -0.016, "pems03": 0.204, "pems04": 0.174},
+    "delta_t_all_9": {"sdwpf": -0.0210, "opsd-wind": 0.0331, "acn-ev": -0.5939, "ecl": 0.0114, "solar-al": -0.0759, "metr-la": 0.0559, "pems-bay": 0.0163, "pems03": -0.0004, "pems04": 0.0088},
+    "zero_false_positive_tau_range": [-0.5935, 0.10],
+    "at_tau_0_published_operational_threshold": {
+      "false_positives": 0,
+      "false_positive_datasets": [],
+      "conservative_fails_not_actually_harmful": ["sdwpf", "solar-al", "pems03"],
+      "note": "These 3 fail the gate (Delta_T<=0) but their actual KD effect is negligible (<1pp) -- consistent with the manuscript's framing of the gate as a conservative safety check ('failing the gate is a warning against KD') rather than a precise predictor."
+    },
+    "verdict": "ZERO-FALSE-POSITIVE PROPERTY SURVIVES, and is robust across almost the entire plausible threshold range (tau in [-0.59, +0.10], i.e. from just above ACN-EV's own corrected Delta_T up through the highest observed Delta_T among the 8 non-harmful datasets). At the manuscript's actual operational choice (tau=0), the gate correctly and uniquely flags ACN-EV -- now with an even larger safety margin than before the correction, since ACN-EV's corrected Delta_T (-0.594) is more negative than what the unconfirmed published teacher number would have implied (~-0.53)."
+  },
+  "notes": [
+    "GPU jobs run strictly sequentially throughout both stages, one at a time, per AGENTS.md and explicit instruction; verified idle GPU + no running train_/precompute_/train_distill processes before every launch.",
+    "Both stale teacher checkpoints and both stale teacher caches were quarantined (renamed, not deleted) before being overwritten by fresh runs -- recoverable if needed.",
+    "Neither Stage 1 gate decision flips relative to the published manuscript Table 2 pass/fail column.",
+    "ACN-EV's KD-harm effect shrank modestly (22.7pp->19.4-20.1pp) rather than growing as hypothesized; investigated and explained (see kd_recomputed.acn-ev.comparison_to_published) -- cache provenance independently verified clean, so this is a genuine finding about train-time teacher signal quality, not a pipeline bug. Direction and statistical significance of the harmful-KD conclusion are unchanged and, at n=10, more robustly confirmed than the published n=5 result.",
+    "OPSD-Wind's KD effect stayed neutral (tiny magnitude, same sign, Wilcoxon not significant), consistent with published.",
+    "The headline teacher-advantage vs KD-gain correlation (Pearson r=0.99, Spearman rho=0.70) and the gate's zero-false-positive property both survive the corrected acn-ev/opsd-wind inputs.",
+    "Table 6 threshold-sweep block is newly constructed, not reproduced from a pre-existing artifact -- see threshold_sweep_final.provenance_note."
+  ],
+  "failures": [
+    "Non-fatal: first acn-ev precompute_teacher.py invocation omitted --per-node-norm; caught before any file was written; killed and re-run correctly. See cache_quarantine.note.",
+    "Non-fatal: ACN-EV KD+AT seed0 (torch.compile enabled) hung on DataLoader-worker exit teardown after printing its FINAL TEST RESULTS and saving its checkpoint; manually killed (GPU verified idle afterward), and all subsequent runs used --no-compile which avoided the hang entirely (19/19 subsequent runs exited cleanly on their own).",
+    "Non-fatal: an ad-hoc due-diligence spot-check (independently re-evaluating the ACN-EV KD+AT seed0 checkpoint via evaluate_all.py) was started to further verify the effect-size shrink was not a pipeline artifact, but was killed early as non-essential once direct cache mtime/log inspection already gave a hard, sufficient answer (same file, same mtime, used identically across all 10 seeds)."
+  ]
+}

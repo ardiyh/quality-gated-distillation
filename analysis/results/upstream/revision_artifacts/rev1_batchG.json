@@ -1,0 +1,131 @@
+{
+  "generated_at": "2026-07-31T09:25:55Z",
+  "stage": "BATCH G (rerun) -- CUDA gate passed this session; full 35-run matched-config KD+AT grid for seven datasets completed. Supersedes the two prior BLOCKED rev1_batchG.json passes (commits 170771e, 6e8946e) which never got past the gate check.",
+  "stc_commit_at_start": "6e8946e145175ce1e793905ca1dfd3e4ddb4ddbe",
+  "paper3_commit_at_start": "f4d453ce3757d874076f16d0c8ed2b53c4e8fb1a",
+
+  "pre_existing_dirty_state_confirmed_undisturbed": {
+    "STC-code": [
+      "MANIFEST.md5 (untracked, pre-existing since Batch F/G)",
+      "WTF/ (untracked, pre-existing since Batch F/G)",
+      "results/tsfm/chronos2_shards_c12/ (untracked, pre-existing since Batch F/G)",
+      "artifacts/rev1_batchF_kdat_seven.jsonl (untracked at session start, ALREADY CONTAINED 4 completed sdwpf seed0-3 records plus an orphaned sdwpf-seed4 checkpoint on disk with no matching JSONL record -- see partial_prior_progress_found block below. This file was NOT pre-existing dirty state in the same sense as the others; it is this task's own output file, produced by an undocumented prior session between Batch G's second BLOCKED pass and this session.)"
+    ],
+    "paper3": [
+      "WTF/scripts/evaluate_moirai.py, WTF/scripts/evaluate_timesfm.py (modified, unstaged, pre-existing)",
+      "WTF/results/moirai_*.json, WTF/results/rescue_cache/*.pt, WTF/results/timesfm_*_log.txt, WTF/results/timesfm_*_PILOT*.json (untracked, pre-existing)",
+      "artifacts/.ipynb_checkpoints/, docs/superpowers/specs/.ipynb_checkpoints/ (untracked, pre-existing)",
+      "run_task2_traffic.sh (untracked, pre-existing)"
+    ],
+    "note": "Both repos confirmed on branch rev1/experiments, 3 commits ahead of origin/rev1/experiments, HEAD=6e8946e (STC-code) / f4d453c (paper3) at session start -- i.e. one commit further than the second BLOCKED Batch G pass's HEAD (351b95f), reflecting the Batch G + Batch G addendum commits already made. No branch switch needed. Verified via git status before and after this session's work; nothing outside artifacts/rev1_batchF_kdat_seven.jsonl (appended to), models/best_student_attention_*_rev1batchF_matchedkdat_*_seed*_v1.pth (5 new/overwritten checkpoints per dataset x 7 = up to 35 files, most already present from the orphaned prior attempt and this session's sdwpf seed4 + 6 other datasets), this artifact, and EVIDENCE_LEDGER.md was touched."
+  },
+
+  "partial_prior_progress_found": {
+    "finding": "At session start, artifacts/rev1_batchF_kdat_seven.jsonl already existed (untracked) with 4 records: sdwpf seeds 0-3, all FAILED=false with real nMAE values and wall-clock times (2941.2s, 1251.8s, 1940.6s, 1268.2s). A 5th checkpoint, models/best_student_attention_sdwpf_rev1batchF_matchedkdat_sdwpf_seed4_v1.pth, was also present on disk (mtime one day before this session) but had NO corresponding JSONL record.",
+    "diagnosis": "The driver script (scripts/run_rev1_batchF_kdat_seven.py) only appends a JSONL record after a subprocess.run() call returns and stdout is parsed. The presence of a seed4 checkpoint with no JSONL record means an undocumented prior session (after the second BLOCKED Batch G commit, 6e8946e) got the CUDA gate working, ran the driver, completed sdwpf seeds 0-4 (training+eval), but its process was interrupted (session/container end) between the checkpoint save and the final JSONL append for seed4 -- consistent with /tmp/rev1_batchF_kdat_logs/ (the driver's own logdir) being completely empty at this session's start, i.e. /tmp was wiped by a container restart, which would kill an in-flight nohup'd process too.",
+    "resolution": "No number for the orphaned seed4 run was reconstructed or fabricated from the checkpoint file. Because the driver script is idempotent (skips any (dataset, seed) pair already present in --out), sdwpf seed4 was simply re-run from scratch this session as part of the normal grid invocation; its checkpoint was legitimately overwritten with a freshly trained, freshly evaluated one, and its real nMAE (0.3605) was recorded fresh. No git commit or STC_LOG.md entry existed for this undocumented partial session; it is flagged here for the record only."
+  },
+
+  "gpu_gate_check": {
+    "command": "conda run -n chronos_env python -c \"import torch; print(torch.cuda.is_available())\"",
+    "result": true,
+    "note": "First session (of three) in this artifact chain where the gate passed. Batch F and the two prior Batch G passes (commits 351b95f, 170771e, 6e8946e) all failed identically with CUDA_ERROR_SYSTEM_DRIVER_MISMATCH / cuInit()=803 / cudaGetDeviceCount() error 802. This session's gate check returned True with no diagnostic error, so the grid was run per the task instruction."
+  },
+
+  "kd_matched_seven_results": {
+    "status": "DONE -- all 35 (dataset, seed) cells present, zero FAILED records, zero per_node_norm_assert_pass failures. 31 runs executed this session (4 sdwpf runs were pre-existing from the undocumented partial prior session and were skipped by the driver's own done-key logic); total wall clock this session's own subprocess calls: 13386s (~3.72 GPU-hours) for 31 runs, sequential single-GPU throughout, GPU verified idle before launch and idle again after completion.",
+    "methodology": "effect_pp = (mean(KD+AT nMAE, 5 seeds) - mean(task-only matched-config nMAE, 5 seeds)) * 100, both means over paired seeds 0-4. Cohen's d = mean(per-seed diff) / std(per-seed diff, ddof=1), diff computed in raw nMAE (fraction) units per seed (scale-invariant, matches rev1_batchE/rev1_batchF's ACN-EV methodology exactly -- independently reproduces rev1_batchF's ACN-EV n=5 cohens_d=21.198 to 3 decimal places when applied to that dataset's arrays as a sanity check). Bootstrap 95% CI: 10,000 resamples with replacement over the 5 paired per-seed diffs, seed fixed at 12345 for reproducibility (same convention as rev1_batchE/F), 2.5/97.5 percentiles of the resampled effect_pp distribution. Verdict rule: |effect_pp| < 1.0 -> 'Neutral (<1pp)'; effect_pp >= 1.0 -> 'Small harm (>=1pp)'; effect_pp <= -1.0 -> 'Small help (<=-1pp)' (a KD+AT nMAE higher than task-only is worse/harmful since nMAE is an error metric).",
+    "task_only_matched_config_baseline_source": "artifacts/rev1_batchF.json -> kd_matched_seven.preparatory_work_completed.matched_config_task_only_baseline_extracted (parsed from pre-existing /tmp/rev1_parity_logs/attn_baseline_<ds>_seed{0-4}.log files in that prior session; not rerun this session, carried forward unchanged).",
+    "old_effect_source": "artifacts/rev1_batchF.json -> kd_matched_seven.preparatory_work_completed.old_pre_matched_config_kdat_for_comparison.<dataset>.effect_pp_vs_published_baseline (the pre-matched-config numbers currently underlying Table 3/5 for these seven datasets).",
+    "per_dataset": {
+      "sdwpf": {
+        "per_node_norm": false,
+        "kd_at_seeds_0to4": [0.3577, 0.3575, 0.3609, 0.3585, 0.3605],
+        "kd_at_mean": 0.359, "kd_at_std": 0.0016,
+        "task_only_matched_config_seeds_0to4": [0.3508, 0.3548, 0.3552, 0.3507, 0.3525],
+        "task_only_matched_config_mean": 0.3528,
+        "effect_pp": 0.622, "cohens_d": 2.87, "ci95_pp": [0.436, 0.77],
+        "old_effect_pp": -0.188,
+        "verdict_old": "Neutral (<1pp)", "verdict_new": "Neutral (<1pp)", "verdict_changed": false,
+        "wall_clock_s_seeds_0to4": [2941.2, 1251.8, 1940.6, 1268.2, 87.6]
+      },
+      "ecl": {
+        "per_node_norm": true,
+        "kd_at_seeds_0to4": [0.1576, 0.1644, 0.156, 0.1598, 0.1505],
+        "kd_at_mean": 0.1577, "kd_at_std": 0.0051,
+        "task_only_matched_config_seeds_0to4": [0.1569, 0.1609, 0.1581, 0.1644, 0.1539],
+        "task_only_matched_config_mean": 0.1588,
+        "effect_pp": -0.118, "cohens_d": -0.36, "ci95_pp": [-0.362, 0.156],
+        "old_effect_pp": 0.246,
+        "verdict_old": "Neutral (<1pp)", "verdict_new": "Neutral (<1pp)", "verdict_changed": false,
+        "wall_clock_s_seeds_0to4": [1444.3, 1165.7, 1437.8, 1441.5, 1437.2]
+      },
+      "solar-al": {
+        "per_node_norm": false,
+        "kd_at_seeds_0to4": [0.3282, 0.3096, 0.3199, 0.3255, 0.3271],
+        "kd_at_mean": 0.3221, "kd_at_std": 0.0077,
+        "task_only_matched_config_seeds_0to4": [0.3154, 0.3173, 0.3188, 0.3223, 0.3197],
+        "task_only_matched_config_mean": 0.3187,
+        "effect_pp": 0.336, "cohens_d": 0.44, "ci95_pp": [-0.25, 0.938],
+        "old_effect_pp": 0.932,
+        "verdict_old": "Neutral (<1pp)", "verdict_new": "Neutral (<1pp)", "verdict_changed": false,
+        "wall_clock_s_seeds_0to4": [182.0, 176.7, 179.3, 179.9, 179.0]
+      },
+      "metr-la": {
+        "per_node_norm": false,
+        "kd_at_seeds_0to4": [0.1814, 0.18, 0.1825, 0.1794, 0.1816],
+        "kd_at_mean": 0.181, "kd_at_std": 0.0013,
+        "task_only_matched_config_seeds_0to4": [0.1849, 0.1829, 0.1853, 0.1834, 0.1837],
+        "task_only_matched_config_mean": 0.184,
+        "effect_pp": -0.306, "cohens_d": -4.231, "ci95_pp": [-0.36, -0.252],
+        "old_effect_pp": -0.448,
+        "verdict_old": "Neutral (<1pp)", "verdict_new": "Neutral (<1pp)", "verdict_changed": false,
+        "wall_clock_s_seeds_0to4": [121.8, 117.8, 89.3, 139.5, 88.8]
+      },
+      "pems-bay": {
+        "per_node_norm": false,
+        "kd_at_seeds_0to4": [0.0573, 0.0576, 0.0571, 0.0575, 0.0573],
+        "kd_at_mean": 0.0574, "kd_at_std": 0.0002,
+        "task_only_matched_config_seeds_0to4": [0.057, 0.0571, 0.0578, 0.0579, 0.0576],
+        "task_only_matched_config_mean": 0.0575,
+        "effect_pp": -0.012, "cohens_d": -0.239, "ci95_pp": [-0.05, 0.028],
+        "old_effect_pp": -0.016,
+        "verdict_old": "Neutral (<1pp)", "verdict_new": "Neutral (<1pp)", "verdict_changed": false,
+        "wall_clock_s_seeds_0to4": [486.5, 506.5, 510.7, 516.8, 504.1]
+      },
+      "pems03": {
+        "per_node_norm": true,
+        "kd_at_seeds_0to4": [0.1415, 0.1421, 0.1424, 0.1414, 0.1414],
+        "kd_at_mean": 0.1418, "kd_at_std": 0.0005,
+        "task_only_matched_config_seeds_0to4": [0.1405, 0.1397, 0.1409, 0.1396, 0.1406],
+        "task_only_matched_config_mean": 0.1403,
+        "effect_pp": 0.15, "cohens_d": 2.343, "ci95_pp": [0.102, 0.2],
+        "old_effect_pp": 0.204,
+        "verdict_old": "Neutral (<1pp)", "verdict_new": "Neutral (<1pp)", "verdict_changed": false,
+        "wall_clock_s_seeds_0to4": [313.9, 327.2, 320.2, 315.6, 319.7]
+      },
+      "pems04": {
+        "per_node_norm": false,
+        "kd_at_seeds_0to4": [0.1974, 0.1968, 0.1954, 0.1984, 0.1989],
+        "kd_at_mean": 0.1974, "kd_at_std": 0.0014,
+        "task_only_matched_config_seeds_0to4": [0.1939, 0.196, 0.1917, 0.194, 0.1985],
+        "task_only_matched_config_mean": 0.1948,
+        "effect_pp": 0.256, "cohens_d": 1.402, "ci95_pp": [0.114, 0.394],
+        "old_effect_pp": 0.174,
+        "verdict_old": "Neutral (<1pp)", "verdict_new": "Neutral (<1pp)", "verdict_changed": false,
+        "wall_clock_s_seeds_0to4": [159.9, 156.1, 156.5, 159.1, 165.2]
+      }
+    },
+    "cross_dataset_summary": "All seven verdicts remain 'Neutral (<1pp)' under matched config -- identical qualitative conclusion to the pre-matched-config numbers currently in the manuscript. No boundary crossing: the largest new |effect_pp| is sdwpf at 0.622pp, still well under the 1pp Neutral threshold. Matched-config effect magnitudes are of the same order as the old pre-matched-config ones (all <1pp both before and after); direction (sign) flips for sdwpf (-0.188 -> +0.622) and ecl (+0.246 -> -0.118), but since both old and new magnitudes are inside the Neutral band, these sign changes do not constitute a verdict change and are noted only for completeness, not flagged as material."
+  },
+
+  "notes": [
+    "This is the third session in the rev1_batchF/G artifact chain to attempt this task. The first (Batch F) and second (Batch G, 2 passes) were both blocked at the CUDA gate check with byte-for-byte identical host-level driver errors (CUDA_ERROR_SYSTEM_DRIVER_MISMATCH, cuInit()=803, cudaGetDeviceCount() error 802), confirmed via nvidia-smi (NVML) succeeding while the CUDA driver API failed, and via testing the container's own native NGC PyTorch build independent of chronos_env. This session's gate check passed cleanly with no error, consistent with the fault being resolved host-side between sessions as recommended in the prior artifact.",
+    "An undocumented, uncommitted partial session ran between the second BLOCKED Batch G pass and this session -- it got CUDA working, ran 4 sdwpf seeds to completion (recorded in the JSONL it left behind) and a 5th (seed4) through checkpoint-save but was killed before writing that seed's JSONL record (most likely a container restart, since /tmp/rev1_batchF_kdat_logs/ was completely empty at this session's start despite the JSONL referencing log paths inside it). This session's driver invocation correctly resumed from that partial state via its own idempotent (dataset,seed) skip logic and cleanly re-ran the one incomplete cell (sdwpf seed4) rather than reconstructing or estimating a number for it.",
+    "No number in this artifact was fabricated. Every nMAE, wall-clock time, and checkpoint path traces to a JSONL record written by scripts/run_rev1_batchF_kdat_seven.py's own subprocess-parsed FINAL TEST RESULTS block for a run this session (or the undocumented partial prior session) directly executed and verified (per_node_norm_assert_pass=true on every per-node-norm dataset row, FAILED=false on all 35 rows).",
+    "Sequential-GPU discipline maintained throughout: driver script runs one subprocess.run() call at a time; nvidia-smi confirmed idle before launch and idle after ALL DONE.",
+    "Teacher caches were NOT regenerated -- all 7 confirmed present with original mtimes (2026-04-02 through 2026-04-10, all predating the 2026-04-14 graphfix) both at session start and unchanged at session end.",
+    "Per-node-norm flag correctly applied and asserted per run: ecl and pems03 with --per-node-norm (pn_assert_pass=true all 10 runs), the other five datasets without it."
+  ],
+  "failures": []
+}

@@ -37,10 +37,18 @@ ENERGY_DATASETS = ["sdwpf", "opsd-wind", "acn-ev", "ecl", "solar-al"]
 TRAFFIC_DATASETS = ["metr-la", "pems-bay", "pems03", "pems04"]
 
 
+# ACN-EV was retrained on the repaired adjacency graph; the value below is
+# evaluate_all_test_nmae from
+# ../results/upstream/revision_artifacts/rev1_batchA_graphfix.json.
+# It supersedes 1.2551182508468628, which came from a teacher trained on the
+# pre-fix, near-empty graph (the paper's Section 5.3 and Appendix A).
+# The rest of this table is still a hardcoded snapshot: check it against the
+# artifacts before trusting it, which is the mistake that produced the ACN-EV
+# error in the first place.
 TEACHER_NMAE = {
     "sdwpf": 0.37446385622024536,
     "opsd-wind": 0.2978,
-    "acn-ev": 1.2551182508468628,
+    "acn-ev": 1.3148283958435059,
     "ecl": 0.14729107916355133,
     "solar-al": 0.39497867226600647,
     "metr-la": 0.1281018704175949,

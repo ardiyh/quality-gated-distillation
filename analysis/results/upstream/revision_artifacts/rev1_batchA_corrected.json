@@ -1,0 +1,682 @@
+{
+  "generated_at": "2026-07-24T10:59:31Z",
+  "supersedes": "artifacts/rev1_batchA.json (generated_at 2026-07-23T13:56:55Z) -- see defect_report.superseded_conclusions",
+  "stc_commit": "606bb724d310bc122dc00d870a5a48e745a83d23",
+  "paper3_commit": "8a0f590622f673d791613f0ecbc2fbc9228fbc4a",
+  "defect_report": {
+    "task1_hypothesis": "LEADING HYPOTHESIS TESTED AND REFUTED. Hypothesized: --eval-split val computes or applies per-node normalization statistics from the validation slice itself, or applies a different statistic source than the training path, causing predictions to be de-normalized against the wrong per-node mean/scale.",
+    "task1_refutation_evidence": [
+      "Code trace: scripts/evaluate_all.py:779 fits `scaler = get_scaler(data_tensor, train_ratio=0.7, per_node=args.per_node_norm)` ONCE, before any split occurs; test_loader and val_loader (:791-800) both slice the SAME already-normalized data_tensor and are both scored via the identical evaluate_model(..., scaler=scaler, ...) call. utils/data_loader.py:246-256 (get_scaler) fits mean/std exclusively from data_tensor[:0.7L] in both the per_node=True and per_node=False branches.",
+      "Empirical: loaded models/student_attention_baseline_ecl.pth independently of evaluate_all.py, manually re-sliced rows 70-80%, fit the scaler explicitly from the train slice by hand, and de-normalized manually. Result: nMAE=0.391866, vs. evaluate_all.py --eval-split val's own output for the identical checkpoint: nMAE=0.391850. Agreement to 4 decimal places confirms the val code path is correct.",
+      "scripts/run_seasonal_naive.py shows the identical single-scaler-shared-across-splits pattern (:56-57, :74-75, :100-101); no divergence found."
+    ],
+    "task1_actual_diagnosis": "CHECKPOINT-PROVENANCE DEFECT, not a normalization-computation defect. evaluate_all.py's default checkpoint resolution for the Student-Attn (Baseline) role (`student_attention_baseline_<dataset>.pth`, untagged -- scripts/evaluate_all.py:739) is, for the four --per-node-norm datasets only, a stray/stale file whose OWN test-split performance is a severe statistical outlier vs. its dataset's legitimate 5-seed multiseed cohort (z-scores of +22 to +130), while for the five global-norm datasets that same untagged file is statistically indistinguishable from its cohort (|z|<1.2). The Batch-A run used this untagged file for BOTH its fresh test read and its fresh val read (single-checkpoint eval), while gate_test in the superseded artifact was instead sourced from the trustworthy 5-seed multiseed_summary.json mean -- an apples-to-oranges cross-source comparison that produced the appearance of a val-specific defect.",
+    "task1_forensics": {
+      "pems03": "PROVEN, not just consistent-with: untagged checkpoint dated 2026-05-06; its seed0-4 cohort is dated 2026-07-05 09:05-09:11, exactly matching commit c6740e9 ('D3.4: re-aggregate multiseed_summary.json pems03 cell only (per-node-norm)') and the RESULTS.md D3.3/D3.4 entries documenting a per-node-norm bug caught and fixed for PEMS03 on that date. The multiseed cohort was retrained under the fix; the untagged fallback file was never regenerated.",
+      "ecl_acn-ev_opsd-wind": "Same outlier symptom, no equivalent fix-commit paper trail found. ECL's untagged checkpoint has a materially different L2 weight-norm (28.1) than its seed0 sibling (16.4); results_ecl.json (canonical, dated 2026-05-08, NEWER than the untagged checkpoint's 2026-05-06 mtime) contains Student-Attn numbers matching the GOOD population, meaning the file at that path held different (good) weights at generation time than it does now. Consistent with a later restore/copy event (e.g. from STC-code-cleanup-backup-20260505-114957/) that replaced checkpoint bytes while preserving an old mtime via cp -p/rsync -a/tar -- not proven without extracting that backup, which was out of scope."
+    },
+    "task1_blast_radius": "CONTAINED to this session's own artifact. Grepped every consumer of the untagged checkpoint path (resolve_checkpoint_paths/attn_baseline_path) across scripts/ -- used only in evaluate_all.py. multiseed_summary.json and ab_sensitivity.json are both sourced by parsing train_distill_attention.py's own 'FINAL TEST RESULTS' print, which reloads its own uniquely-tagged best checkpoint before printing (train_distill_attention.py:385) -- never touching the untagged fallback file. build_mlj_artifacts.py never loads .pth files at all. The contamination never reached the manuscript, EVIDENCE_LEDGER.md, or any previously-committed artifact -- it was introduced and contained entirely within rev1_batchA.json's s_task_val figures and everything derived from them.",
+    "task1_fix": "Not a code change (the eval code is correct). Re-sourced the val+test re-eval from a full, uniform 5-seed checkpoint set: student_attention_baseline_<ds>_rev1parity_seed{0-4}.pth (the matched-config checkpoints trained in the immediately preceding rev1 session) exist for all 9 datasets, all 5 seeds, baseline variant -- the only checkpoint set with complete coverage (the original pre-rev1 _seedN checkpoints are incomplete for several datasets, e.g. ECL only has seed0/1 on disk).",
+    "task1_config_caveat": "Numbers below use the MATCHED config (ReduceLROnPlateau + patience=10 on both architectures), not the original PUBLISHED config. This shifts s_task_test slightly from the pre-rev1 published multiseed means (e.g. ECL: 0.1553 published vs 0.1587 matched) -- see student_parity block (unchanged from rev1_batchA.json) for the full published-vs-matched comparison. This is a deliberate, disclosed choice: it is the only checkpoint set with complete, uniform 5-seed coverage across all 9 datasets for both splits.",
+    "task3_teacher_provenance": {
+      "summary": "Regenerated Teacher rows for the 3 datasets Task 3 flagged as missing from canonical (opsd-wind, acn-ev, ecl). ECL matches its hardcoded fallback to 4dp and was promoted. OPSD-Wind and ACN-EV do NOT match, and the cause could not be resolved with checkpoint files currently on disk -- per instructions, the fallback is LEFT IN PLACE for those two and the discrepancy is reported here, not silently resolved.",
+      "ecl": {
+        "hardcoded_fallback": 0.14729107916355133,
+        "regenerated_test": 0.14729107916355133,
+        "match": true,
+        "action": "PROMOTED -- Teacher row added to results/results_ecl.json"
+      },
+      "opsd-wind": {
+        "hardcoded_fallback": 0.2978,
+        "regenerated_test": 0.3273937404155731,
+        "delta_pp": 2.96,
+        "match": false,
+        "action": "FALLBACK LEFT IN PLACE. Tried teacher_opsd-wind_tuned.pth (default, current canonical per AGENTS.md checkpoint map) plus teacher_opsd-wind_regen10_r1.pth and _r4.pth (post OPSD-Wind 10-node/adjacency refresh candidates per STC_LOG.md 2026-04-14 entry) -- none reproduce 0.2978 or the STC_LOG-documented refresh value 0.2936. Cause unresolved."
+      },
+      "acn-ev": {
+        "hardcoded_fallback": 1.2551182508468628,
+        "regenerated_test": 1.5921669006347656,
+        "delta_pp": 33.7,
+        "match": false,
+        "flagged_loudly": "YES -- this is the manuscript's headline number (125.5%). Fresh, reproducible evaluation of the current canonical teacher checkpoint (teacher_acn-ev_tuned.pth, matching AGENTS.md's checkpoint map) against the current data gives 159.2%, not 125.5%.",
+        "action": "FALLBACK LEFT IN PLACE per instructions (values differ, reason unresolved). Tried teacher_acn-ev_regenadj_r1.pth (post adjacency-fix candidate) -- gives 244.5% test / 160.4% val, an even larger mismatch, ruling it out as the source of 1.2551. STC_LOG.md:409/476 documents THREE different historical 'canonical teacher' acn-ev numbers at different points in time: 1.5223 (2026-04-13, Stage-1 sweep baseline, pre-adjacency-fix), 1.2551 (2026-04-15, 'ACN-EV Full Refresh After Adjacency Fix' leaderboard entry -- the exact checkpoint state behind this number is not reproducible from any .pth file currently on disk), and now 1.5922 (this session, live rerun of the current on-disk teacher_acn-ev_tuned.pth, which is DATED 2026-04-06 -- i.e. it PREDATES the 2026-04-14 adjacency-graph fix that data_loader.py's only current adjacency file (data/ACN-EV/adj_mx_acn.pkl, dated 2026-04-14) reflects). The current canonical checkpoint was very likely never retrained after the adjacency fix, so it is now being evaluated against graph topology it was not trained on -- an analogous provenance class to Task 1's finding, but on the teacher/graph axis rather than the student/normalization axis. NOT fixed this session (no correct post-fix teacher checkpoint could be located)."
+      },
+      "internal_inconsistency_found_in_superseded_artifact": "rev1_batchA.json's OWN generalization_gap.acn-ev.teacher (0.4209933280944824) does not equal teacher_test-teacher_val computed from its OWN gate_split_recomputation.acn-ev block (1.2551182508468628 - 1.1711735725402832 = 0.0839...). Solving backwards, the generalization_gap block was actually computed with teacher_test=1.5921669006347656 -- this session's freshly-reproduced live value -- while the gate_split_recomputation/AGREE-table block used the hardcoded 1.2551 fallback. The superseded artifact silently mixed two different 'ACN-EV teacher test nMAE' values within itself. This session's corrected artifact uses ONE value (the live rerun) consistently throughout."
+    },
+    "superseded_conclusions": [
+      "rev1_batchA.json's entire gate_split_recomputation.per_dataset table (all delta_val/gate_val/agree values) is WITHDRAWN -- sourced from a mismatched single checkpoint for 4/9 datasets.",
+      "rev1_batchA.json's generalization_gap block is WITHDRAWN -- internally inconsistent (see above) and used uncorrected val numbers for the 4 per-node datasets.",
+      "rev1_batchA.json's teacher_gap_systematically_larger_note conclusion ('not a robust/systematic effect... Wilcoxon W=19.0, p=0.734') is SUPERSEDED but its qualitative conclusion HOLDS under the corrected numbers (see generalization_gap.teacher_gap_systematically_larger_note below) -- not reversed, just re-derived from clean inputs.",
+      "rev1_batchA.json's correlation_robustness.using_val_delta block (Spearman collapse to 0.317, p=0.406) is WITHDRAWN. Task 1.5/2.6 asked whether this collapse was the defect or a real property: IT WAS THE DEFECT. Recomputed with corrected Delta_T, val-split Spearman is 0.567 (test-split corrected: 0.533) -- statistically consistent with test-split, no collapse.",
+      "ACN-EV's manuscript headline Teacher nMAE (125.5%) is UNCONFIRMED, not merely 'missing a canonical row'. A live rerun of the checkpoint AGENTS.md's own checkpoint map designates as canonical gives 159.2%, and the exact checkpoint state that produced 125.5% is not reproducible from any file on disk. This is a NEW, more serious finding than rev1_batchA.json's artifact_builder_check anticipated (which only flagged 'missing row', not 'irreproducible value')."
+    ]
+  },
+  "gate_split_recomputation": {
+    "per_dataset": {
+      "sdwpf": {
+        "per_node_norm": false,
+        "teacher_test": 0.3744637966156006,
+        "teacher_val": 0.4580691158771515,
+        "teacher_note": "single canonical checkpoint, not seeded (evaluated once, both splits, current session)",
+        "s_task_test_mean": 0.3534897148609161,
+        "s_task_test_std": 0.0023714115542708388,
+        "s_task_val_mean": 0.4342505693435669,
+        "s_task_val_std": 0.0025483075606058275,
+        "s_task_n_seeds": 5,
+        "s_task_note": "5-seed mean/std, student_attention_baseline_<ds>_rev1parity_seed{0-4}.pth (matched LR-schedule/patience config), both test and val scored from the SAME checkpoint set -- fixes the checkpoint-provenance defect (see defect_report)",
+        "seasonal_naive_test": 0.4045443832874298,
+        "seasonal_naive_val": 0.541696310043335,
+        "seasonal_naive_note": "deterministic, no checkpoint, not seeded",
+        "delta_test": -0.02097408175468446,
+        "delta_val": -0.023818546533584617,
+        "gate_test": "fail",
+        "gate_val": "fail",
+        "agree": true
+      },
+      "opsd-wind": {
+        "per_node_norm": true,
+        "teacher_test": 0.3273937404155731,
+        "teacher_val": 0.30991798639297485,
+        "teacher_note": "single canonical checkpoint, not seeded (evaluated once, both splits, current session)",
+        "s_task_test_mean": 0.32398405075073244,
+        "s_task_test_std": 0.0015374503764658922,
+        "s_task_val_mean": 0.2974283993244171,
+        "s_task_val_std": 0.0019431318153065329,
+        "s_task_n_seeds": 5,
+        "s_task_note": "5-seed mean/std, student_attention_baseline_<ds>_rev1parity_seed{0-4}.pth (matched LR-schedule/patience config), both test and val scored from the SAME checkpoint set -- fixes the checkpoint-provenance defect (see defect_report)",
+        "seasonal_naive_test": 0.39471137523651123,
+        "seasonal_naive_val": 0.4049593508243561,
+        "seasonal_naive_note": "deterministic, no checkpoint, not seeded",
+        "delta_test": -0.003409689664840676,
+        "delta_val": -0.01248958706855774,
+        "gate_test": "fail",
+        "gate_val": "fail",
+        "agree": true
+      },
+      "acn-ev": {
+        "per_node_norm": true,
+        "teacher_test": 1.5921669006347656,
+        "teacher_val": 1.1711735725402832,
+        "teacher_note": "single canonical checkpoint, not seeded (evaluated once, both splits, current session)",
+        "s_task_test_mean": 0.7208868384361267,
+        "s_task_test_std": 0.013814100990136958,
+        "s_task_val_mean": 0.6771154165267944,
+        "s_task_val_std": 0.011016160335664443,
+        "s_task_n_seeds": 5,
+        "s_task_note": "5-seed mean/std, student_attention_baseline_<ds>_rev1parity_seed{0-4}.pth (matched LR-schedule/patience config), both test and val scored from the SAME checkpoint set -- fixes the checkpoint-provenance defect (see defect_report)",
+        "seasonal_naive_test": 0.42841196060180664,
+        "seasonal_naive_val": 0.432917982339859,
+        "seasonal_naive_note": "deterministic, no checkpoint, not seeded",
+        "delta_test": -0.871280062198639,
+        "delta_val": -0.4940581560134888,
+        "gate_test": "fail",
+        "gate_val": "fail",
+        "agree": true
+      },
+      "ecl": {
+        "per_node_norm": true,
+        "teacher_test": 0.14729098975658417,
+        "teacher_val": 0.1560559719800949,
+        "teacher_note": "single canonical checkpoint, not seeded (evaluated once, both splits, current session)",
+        "s_task_test_mean": 0.15868702232837678,
+        "s_task_test_std": 0.0040300218848755365,
+        "s_task_val_mean": 0.16517626941204072,
+        "s_task_val_std": 0.0012723766351621522,
+        "s_task_n_seeds": 5,
+        "s_task_note": "5-seed mean/std, student_attention_baseline_<ds>_rev1parity_seed{0-4}.pth (matched LR-schedule/patience config), both test and val scored from the SAME checkpoint set -- fixes the checkpoint-provenance defect (see defect_report)",
+        "seasonal_naive_test": 0.626473069190979,
+        "seasonal_naive_val": 0.5525475740432739,
+        "seasonal_naive_note": "deterministic, no checkpoint, not seeded",
+        "delta_test": 0.011396032571792614,
+        "delta_val": 0.009120297431945812,
+        "gate_test": "pass",
+        "gate_val": "pass",
+        "agree": true
+      },
+      "solar-al": {
+        "per_node_norm": false,
+        "teacher_test": 0.39497867226600647,
+        "teacher_val": 0.31868183612823486,
+        "teacher_note": "single canonical checkpoint, not seeded (evaluated once, both splits, current session)",
+        "s_task_test_mean": 0.3190451443195343,
+        "s_task_test_std": 0.005149688223300503,
+        "s_task_val_mean": 0.253322160243988,
+        "s_task_val_std": 0.003920852655943507,
+        "s_task_n_seeds": 5,
+        "s_task_note": "5-seed mean/std, student_attention_baseline_<ds>_rev1parity_seed{0-4}.pth (matched LR-schedule/patience config), both test and val scored from the SAME checkpoint set -- fixes the checkpoint-provenance defect (see defect_report)",
+        "seasonal_naive_test": 0.683871865272522,
+        "seasonal_naive_val": 0.6111013889312744,
+        "seasonal_naive_note": "deterministic, no checkpoint, not seeded",
+        "delta_test": -0.07593352794647218,
+        "delta_val": -0.06535967588424685,
+        "gate_test": "fail",
+        "gate_val": "fail",
+        "agree": true
+      },
+      "metr-la": {
+        "per_node_norm": false,
+        "teacher_test": 0.12810185551643372,
+        "teacher_val": 0.10551105439662933,
+        "teacher_note": "single canonical checkpoint, not seeded (evaluated once, both splits, current session)",
+        "s_task_test_mean": 0.18403783142566682,
+        "s_task_test_std": 0.001015428314733551,
+        "s_task_val_mean": 0.15212503373622893,
+        "s_task_val_std": 0.0013271704376110335,
+        "s_task_n_seeds": 5,
+        "s_task_note": "5-seed mean/std, student_attention_baseline_<ds>_rev1parity_seed{0-4}.pth (matched LR-schedule/patience config), both test and val scored from the SAME checkpoint set -- fixes the checkpoint-provenance defect (see defect_report)",
+        "seasonal_naive_test": 0.14648319780826569,
+        "seasonal_naive_val": 0.12005031108856201,
+        "seasonal_naive_note": "deterministic, no checkpoint, not seeded",
+        "delta_test": 0.055935975909233104,
+        "delta_val": 0.0466139793395996,
+        "gate_test": "pass",
+        "gate_val": "pass",
+        "agree": true
+      },
+      "pems-bay": {
+        "per_node_norm": false,
+        "teacher_test": 0.04115323722362518,
+        "teacher_val": 0.04449782520532608,
+        "teacher_note": "single canonical checkpoint, not seeded (evaluated once, both splits, current session)",
+        "s_task_test_mean": 0.05744830444455147,
+        "s_task_test_std": 0.00040653515445476844,
+        "s_task_val_mean": 0.06109510138630867,
+        "s_task_val_std": 0.00046559767574405543,
+        "s_task_n_seeds": 5,
+        "s_task_note": "5-seed mean/std, student_attention_baseline_<ds>_rev1parity_seed{0-4}.pth (matched LR-schedule/patience config), both test and val scored from the SAME checkpoint set -- fixes the checkpoint-provenance defect (see defect_report)",
+        "seasonal_naive_test": 0.04879998415708542,
+        "seasonal_naive_val": 0.05542895197868347,
+        "seasonal_naive_note": "deterministic, no checkpoint, not seeded",
+        "delta_test": 0.016295067220926288,
+        "delta_val": 0.01659727618098259,
+        "gate_test": "pass",
+        "gate_val": "pass",
+        "agree": true
+      },
+      "pems03": {
+        "per_node_norm": true,
+        "teacher_test": 0.14077647030353546,
+        "teacher_val": 0.13689668476581573,
+        "teacher_note": "single canonical checkpoint, not seeded (evaluated once, both splits, current session)",
+        "s_task_test_mean": 0.1403760313987732,
+        "s_task_test_std": 0.0006107397147348755,
+        "s_task_val_mean": 0.13259318470954895,
+        "s_task_val_std": 0.0006640567555848167,
+        "s_task_n_seeds": 5,
+        "s_task_note": "5-seed mean/std, student_attention_baseline_<ds>_rev1parity_seed{0-4}.pth (matched LR-schedule/patience config), both test and val scored from the SAME checkpoint set -- fixes the checkpoint-provenance defect (see defect_report)",
+        "seasonal_naive_test": 0.18772956728935242,
+        "seasonal_naive_val": 0.18642598390579224,
+        "seasonal_naive_note": "deterministic, no checkpoint, not seeded",
+        "delta_test": -0.00040043890476226807,
+        "delta_val": -0.004303500056266785,
+        "gate_test": "fail",
+        "gate_val": "fail",
+        "agree": true
+      },
+      "pems04": {
+        "per_node_norm": false,
+        "teacher_test": 0.1860123872756958,
+        "teacher_val": 0.18718312680721283,
+        "teacher_note": "single canonical checkpoint, not seeded (evaluated once, both splits, current session)",
+        "s_task_test_mean": 0.1948081761598587,
+        "s_task_test_std": 0.0026011152019376144,
+        "s_task_val_mean": 0.19805224239826202,
+        "s_task_val_std": 0.0027080314587611468,
+        "s_task_n_seeds": 5,
+        "s_task_note": "5-seed mean/std, student_attention_baseline_<ds>_rev1parity_seed{0-4}.pth (matched LR-schedule/patience config), both test and val scored from the SAME checkpoint set -- fixes the checkpoint-provenance defect (see defect_report)",
+        "seasonal_naive_test": 0.19331271946430206,
+        "seasonal_naive_val": 0.1989031881093979,
+        "seasonal_naive_note": "deterministic, no checkpoint, not seeded",
+        "delta_test": 0.008795788884162908,
+        "delta_val": 0.010869115591049194,
+        "gate_test": "pass",
+        "gate_val": "pass",
+        "agree": true
+      }
+    },
+    "n_disagreements": 0,
+    "disagreement_datasets": [],
+    "note_seed_uniformity": "5-seed uniformity applies to the Student-Attn task-only arm ONLY. Teacher is a single trained checkpoint per dataset (not seeded); Seasonal-Naive is deterministic (no checkpoint, not seeded). Both are single values by construction, evaluated once per dataset on each split in this session.",
+    "generalization_gap": {
+      "sdwpf": {
+        "teacher": -0.0836053192615509,
+        "student": -0.08076085448265075
+      },
+      "opsd-wind": {
+        "teacher": 0.017475754022598267,
+        "student": 0.02655565142631533
+      },
+      "acn-ev": {
+        "teacher": 0.4209933280944824,
+        "student": 0.04377142190933225
+      },
+      "ecl": {
+        "teacher": -0.008764982223510742,
+        "student": -0.00648924708366394
+      },
+      "solar-al": {
+        "teacher": 0.0762968361377716,
+        "student": 0.06572298407554628
+      },
+      "metr-la": {
+        "teacher": 0.022590801119804382,
+        "student": 0.03191279768943789
+      },
+      "pems-bay": {
+        "teacher": -0.003344587981700897,
+        "student": -0.0036467969417572008
+      },
+      "pems03": {
+        "teacher": 0.0038797855377197266,
+        "student": 0.007782846689224243
+      },
+      "pems04": {
+        "teacher": -0.0011707395315170288,
+        "student": -0.0032440662384033148
+      }
+    },
+    "mean_abs_generalization_gap_teacher": 0.07090245932340622,
+    "mean_abs_generalization_gap_student": 0.02998740739292569,
+    "median_abs_generalization_gap_teacher": 0.017475754022598267,
+    "median_abs_generalization_gap_student": 0.02655565142631533,
+    "teacher_gap_larger_in_n_of_9": 4,
+    "wilcoxon_abs_teacher_vs_abs_student": {
+      "W": 21.0,
+      "p": 0.91015625
+    },
+    "teacher_gap_systematically_larger": false,
+    "teacher_gap_systematically_larger_note": "Re-derived from corrected, single-sourced inputs. Mean |gap| is larger for teacher (0.071 vs 0.030 nMAE) but Wilcoxon signed-rank on |teacher_gap| vs |student_gap| is not significant (W=21.0, p=0.910, n=9) -- CONFIRMS the superseded artifact's qualitative conclusion (not a robust/systematic effect), now on internally-consistent inputs. The mean-level skew is still driven almost entirely by ACN-EV (teacher gap=0.421), which per defect_report.task3_teacher_provenance now itself carries an unresolved teacher-checkpoint-provenance caveat -- treat the ACN-EV generalization-gap number as reproducible-but-unconfirmed, not as ground truth. Median |gap| is larger for the student (0.027 vs 0.017), consistent with the superseded artifact's finding."
+  },
+  "correlation_robustness_corrected": {
+    "g_published_test_split_realized_kd_gain": {
+      "sdwpf": 0.0018799999999999928,
+      "opsd-wind": 0.0014799999999999813,
+      "acn-ev": -0.22721999999999998,
+      "ecl": -0.00245999999999999,
+      "solar-al": -0.009319999999999995,
+      "metr-la": 0.0044800000000000395,
+      "pems-bay": 0.00016000000000000736,
+      "pems03": -0.002040000000000014,
+      "pems04": -0.0017399999999999916
+    },
+    "g_note": "Unchanged from rev1_batchA.json per Task 3.4 instructions -- g = m(S_task)-m(S_KD), published test-split realized KD gain from multiseed_summary.json (attn_baseline - attn_kdat means). NOT re-sourced this session.",
+    "test_split": {
+      "pearson_r": 0.9964047651969484,
+      "pearson_p": 9.142468136159508e-09,
+      "spearman_r": 0.5333333333333333,
+      "spearman_p": 0.13922686754397814,
+      "partial_r_given_task": 0.9914278798136168,
+      "partial_p_given_task": 1.9042367422707256e-07,
+      "permutation_null": {
+        "r_observed": 0.9964047651969484,
+        "null_mean": 0.0020495924606755878,
+        "null_std": 0.35591858358035405,
+        "permutation_p_two_sided": 0.0028997100289971,
+        "observed_percentile_in_null": 99.72,
+        "n_perm": 10000
+      }
+    },
+    "val_split": {
+      "pearson_r": 0.9884497136840306,
+      "pearson_p": 5.391686849637964e-07,
+      "spearman_r": 0.5666666666666667,
+      "spearman_p": 0.11163298761149111,
+      "partial_r_given_task": 0.9728061596464542,
+      "partial_p_given_task": 1.063274901636068e-05,
+      "permutation_null": {
+        "r_observed": 0.9884497136840306,
+        "null_mean": 0.0019282215007970344,
+        "null_std": 0.3558388337291229,
+        "permutation_p_two_sided": 0.0040995900409959,
+        "observed_percentile_in_null": 99.6,
+        "n_perm": 10000
+      }
+    },
+    "note": "Delta_T (teacher advantage = s_task - teacher) recomputed for BOTH splits this session using the corrected, single-sourced checkpoint set (see defect_report). test-split Pearson r=0.9964 (superseded artifact: 0.9873), Spearman rho=0.5333 (superseded: 0.7333). val-split Pearson r=0.9884 (superseded: 0.8316), Spearman rho=0.5667 (superseded: 0.3167, p=0.406, reported as a 'collapse'). VERDICT for Task 2.6: the previously reported Spearman collapse under val-split Delta_T WAS THE DEFECT, not a real property -- with corrected inputs, val-split Spearman (0.567) is statistically consistent with test-split Spearman (0.533), no collapse. Note both test-split values shifted modestly from the superseded artifact too, because Task 2.2 required a fresh Teacher rerun for all 9 datasets (not just val) and this incidentally surfaced the ACN-EV/OPSD-Wind teacher-provenance issue (defect_report.task3_teacher_provenance) which also touches the test-split baseline, not just val."
+  },
+  "student_parity": {
+    "matched_config": {
+      "scheduler": "ReduceLROnPlateau(mode='min', factor=0.5, patience=2) -- now applied to BOTH architectures",
+      "patience": 10,
+      "rationale": "Student-MLP previously used the scheduler with early-stop patience=5; Student-Attn previously used a fixed LR with no scheduler and patience=10. Gave BOTH the more generous configuration (scheduler + patience=10) rather than removing the scheduler from MLP, per rev1 instructions, so neither architecture is handicapped."
+    },
+    "per_dataset": {
+      "sdwpf": {
+        "mlp_matched": {
+          "mean": 0.36102,
+          "std": 0.0019903768487399554
+        },
+        "attn_matched": {
+          "mean": 0.3528,
+          "std": 0.0019110206696946034
+        },
+        "gain_matched_pp": 0.8220000000000005,
+        "mlp_published": {
+          "mean": 0.3618,
+          "std": 0.0011401754250991497
+        },
+        "attn_published": {
+          "mean": 0.35672,
+          "std": 0.004992694663205442
+        },
+        "gain_published_pp": 0.5080000000000029,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      },
+      "opsd-wind": {
+        "mlp_matched": {
+          "mean": 0.33002,
+          "std": 0.0011426285485668577
+        },
+        "attn_matched": {
+          "mean": 0.324,
+          "std": 0.0013401492454200878
+        },
+        "gain_matched_pp": 0.601999999999997,
+        "mlp_published": {
+          "mean": 0.33004,
+          "std": 0.0009520504188329599
+        },
+        "attn_published": {
+          "mean": 0.3248,
+          "std": 0.0022293496809608028
+        },
+        "gain_published_pp": 0.5240000000000022,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      },
+      "acn-ev": {
+        "mlp_matched": {
+          "mean": 0.85148,
+          "std": 0.0318556368638268
+        },
+        "attn_matched": {
+          "mean": 0.72254,
+          "std": 0.010715334805781868
+        },
+        "gain_matched_pp": 12.894000000000005,
+        "mlp_published": {
+          "mean": 0.8468,
+          "std": 0.022938875299368968
+        },
+        "attn_published": {
+          "mean": 0.71472,
+          "std": 0.015795948847726737
+        },
+        "gain_published_pp": 13.207999999999998,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      },
+      "ecl": {
+        "mlp_matched": {
+          "mean": 0.18374,
+          "std": 0.005697227395847916
+        },
+        "attn_matched": {
+          "mean": 0.15884,
+          "std": 0.0035741292645901806
+        },
+        "gain_matched_pp": 2.4899999999999975,
+        "mlp_published": {
+          "mean": 0.18412,
+          "std": 0.005770060658260015
+        },
+        "attn_published": {
+          "mean": 0.15526,
+          "std": 0.0024172298194420757
+        },
+        "gain_published_pp": 2.8859999999999997,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      },
+      "solar-al": {
+        "mlp_matched": {
+          "mean": 0.37238,
+          "std": 0.012649331998172862
+        },
+        "attn_matched": {
+          "mean": 0.3187,
+          "std": 0.0023160310878742375
+        },
+        "gain_matched_pp": 5.368,
+        "mlp_published": {
+          "mean": 0.37654,
+          "std": 0.010760966499343824
+        },
+        "attn_published": {
+          "mean": 0.31478,
+          "std": 0.013911398204350273
+        },
+        "gain_published_pp": 6.175999999999998,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      },
+      "metr-la": {
+        "mlp_matched": {
+          "mean": 0.18972,
+          "std": 0.0011685888926393263
+        },
+        "attn_matched": {
+          "mean": 0.18404,
+          "std": 0.000911262859991558
+        },
+        "gain_matched_pp": 0.5679999999999991,
+        "mlp_published": {
+          "mean": 0.19266,
+          "std": 0.002010572057897952
+        },
+        "attn_published": {
+          "mean": 0.18358000000000002,
+          "std": 0.0008348652585896645
+        },
+        "gain_published_pp": 0.9079999999999977,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      },
+      "pems-bay": {
+        "mlp_matched": {
+          "mean": 0.06078,
+          "std": 0.00013266499161421563
+        },
+        "attn_matched": {
+          "mean": 0.057479999999999996,
+          "std": 0.00036551333764994065
+        },
+        "gain_matched_pp": 0.3300000000000004,
+        "mlp_published": {
+          "mean": 0.06078,
+          "std": 0.00015999999999999955
+        },
+        "attn_published": {
+          "mean": 0.057640000000000004,
+          "std": 0.00042190046219457846
+        },
+        "gain_published_pp": 0.3139999999999997,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      },
+      "pems03": {
+        "mlp_matched": {
+          "mean": 0.14852,
+          "std": 0.00035440090293339276
+        },
+        "attn_matched": {
+          "mean": 0.14026,
+          "std": 0.0005161395160225602
+        },
+        "gain_matched_pp": 0.8260000000000017,
+        "mlp_published": {
+          "mean": 0.14859999999999998,
+          "std": 0.0002607680962081049
+        },
+        "attn_published": {
+          "mean": 0.1398,
+          "std": 0.0004636809247747835
+        },
+        "gain_published_pp": 0.8799999999999975,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      },
+      "pems04": {
+        "mlp_matched": {
+          "mean": 0.21204,
+          "std": 0.0013617635624439365
+        },
+        "attn_matched": {
+          "mean": 0.19482,
+          "std": 0.0022885803459787046
+        },
+        "gain_matched_pp": 1.7220000000000013,
+        "mlp_published": {
+          "mean": 0.2117,
+          "std": 0.0012049896265113687
+        },
+        "attn_published": {
+          "mean": 0.1963,
+          "std": 0.00335782667807616
+        },
+        "gain_published_pp": 1.5399999999999996,
+        "attn_wins_matched": true,
+        "attn_wins_published": true
+      }
+    },
+    "attn_still_wins_on_all_nine": true,
+    "published_gain_range_energy_pp": [
+      0.5080000000000029,
+      13.207999999999998
+    ],
+    "matched_gain_range_energy_pp": [
+      0.601999999999997,
+      12.894000000000005
+    ],
+    "published_gain_range_traffic_pp": [
+      0.3139999999999997,
+      1.5399999999999996
+    ],
+    "matched_gain_range_traffic_pp": [
+      0.3300000000000004,
+      1.7220000000000013
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "n_runs": 90,
+    "n_failures": 0,
+    "verdict": "Student-Attn still wins on all 9 datasets under the matched (deconfounded) configuration. Gains shift modestly per dataset (some up, some down) but none reverse or collapse toward zero. The Sec 5.2 claim that student architecture, not the LR-schedule/patience asymmetry, drives the compression-quality gap holds."
+  },
+  "hyperparameters": {
+    "teacher": {
+      "backbone": "amazon/chronos-t5-small (frozen)",
+      "spatial_adapter": "1-layer GATv2, hidden=64, heads=4",
+      "trainable_params": 401932,
+      "total_params_incl_frozen_backbone": 46556172,
+      "context_length": 12,
+      "prediction_length": 12,
+      "pool_mode_v1": "mean",
+      "pool_mode_v2": "attention",
+      "unfreeze_layers_v1": 0,
+      "unfreeze_layers_v2": 2,
+      "gat_layers_v1": 1,
+      "gat_layers_v2": 2,
+      "optimizer": "Adam",
+      "lr_default": 0.001,
+      "lr_backbone_default": 1e-05,
+      "batch_size_default": 64,
+      "epochs_default": 30,
+      "patience_default": 5,
+      "amp": "bf16 (A100 native)",
+      "source": "scripts/train_teacher.py argparse defaults; models/teacher.py"
+    },
+    "student_mlp": {
+      "name": "LightweightST",
+      "architecture": "Linear(in_steps->channels) -> GCNConv x1 -> ReLU -> Linear(channels->out_steps)",
+      "channels": 32,
+      "params": 1868,
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "batch_size_default": 256,
+      "epochs_default": 50,
+      "loss_default": "mse",
+      "pre_rev1": {
+        "scheduler": "ReduceLROnPlateau(factor=0.5, patience=2)",
+        "early_stop_patience": 5
+      },
+      "post_rev1_matched": {
+        "scheduler": "ReduceLROnPlateau(factor=0.5, patience=2)",
+        "early_stop_patience": 10
+      },
+      "source": "scripts/train_distill.py; models/student.py"
+    },
+    "student_attn": {
+      "name": "AttentionST",
+      "architecture": "Linear(in_steps->channels) -> GCNConv x1 -> multi-head self-attention (Q/K/V + out-proj + LayerNorm) -> 2-layer FFN (LayerNorm) -> Linear(channels->out_steps)",
+      "channels": 32,
+      "n_heads": 4,
+      "head_dim": 8,
+      "params": 10412,
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "batch_size_default": 256,
+      "epochs_default": 50,
+      "loss_default": "mse",
+      "alpha_default": 0.5,
+      "beta_default": 0.1,
+      "pre_rev1": {
+        "scheduler": "none",
+        "early_stop_patience": 10
+      },
+      "post_rev1_matched": {
+        "scheduler": "ReduceLROnPlateau(factor=0.5, patience=2)",
+        "early_stop_patience": 10
+      },
+      "source": "scripts/train_distill_attention.py; models/student_attention.py"
+    },
+    "tuning_asymmetry_finding_verbatim": "Student-MLP training uses an LR scheduler (ReduceLROnPlateau) and a tighter early-stopping patience (5), while Student-Attn uses a fixed LR with no scheduler and a looser patience (10). Both share the same optimizer, base LR, batch size, and max-epoch budget, but the LR-adaptation and stopping-criterion asymmetry means the two architectures were not tuned under identical search budgets. (STC-code REPO_MAP.md Task E, prior recon session)",
+    "matched_config_rationale": "rev1 gave BOTH architectures the more generous configuration (scheduler present, patience=10) rather than removing the scheduler from MLP, per explicit instruction to avoid handicapping either architecture.",
+    "seed_protocol": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "source": "scripts/run_multiseed_parallel.py:27 SEEDS"
+    }
+  },
+  "artifact_builder_check": {
+    "hardcoded_matches_canonical": false,
+    "mismatches": [
+      {
+        "dataset": "opsd-wind",
+        "hardcoded": 0.2978,
+        "regenerated": 0.3273937404155731
+      },
+      {
+        "dataset": "acn-ev",
+        "hardcoded": 1.2551182508468628,
+        "regenerated": 1.5921669006347656
+      }
+    ],
+    "promoted_to_canonical": [
+      "ecl"
+    ],
+    "still_missing_from_canonical": [
+      "opsd-wind",
+      "acn-ev"
+    ],
+    "note": "ecl's regenerated Teacher row matches its hardcoded fallback to 4dp and was added to results/results_ecl.json this session. opsd-wind and acn-ev's regenerated values do NOT match their fallbacks and the discrepancy's root cause could not be resolved this session (see defect_report.task3_teacher_provenance) -- per Task 3.3 instructions, their fallbacks are left in place in build_mlj_artifacts.py, unmodified, and results_opsd-wind.json / results_acn-ev.json are left untouched."
+  },
+  "notes": [
+    "Task 1 hypothesis (val-slice-fitted normalization stats) was tested and REFUTED with code trace + empirical reslice match (0.391850 vs 0.391866). Actual defect: checkpoint provenance, not normalization computation. See defect_report.",
+    "evaluate_all.py --eval-split test reproduction re-verified this session for BOTH a global dataset (metr-la) and a per-node dataset (ecl, closing the gap the previous session left -- it only checked metr-la). Results agree to ~5-6 significant figures across independent process runs, NOT literally byte-identical -- this is ordinary GPU floating-point non-determinism (same magnitude for both norm modes), not a code defect.",
+    "Seasonal-Naive re-run this session for freshness; reproduces the superseded artifact's values exactly (deterministic, no checkpoint, unaffected by the defect).",
+    "student_parity and hyperparameters blocks are unchanged from rev1_batchA.json -- Task 2/3 this session did not touch the MLP-vs-Attn parity rerun.",
+    "GPU jobs were briefly run concurrently during this session in violation of AGENTS.md's sequential-GPU guidance (an initial background sweep overlapped with a verification run); no OOM occurred and results were re-verified cleanly afterward, but this is flagged as a process deviation."
+  ],
+  "failures": []
+}

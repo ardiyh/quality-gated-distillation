@@ -1,0 +1,123 @@
+{
+  "generated_at": "2026-07-27T07:45:00Z",
+  "stage": "BATCH E — clean ACN-EV KD+AT seed0 rerun + Table 6 provenance settlement",
+  "stc_commit_at_start": "b56d618",
+  "paper3_commit_at_start": "30d16e1",
+  "pre_existing_dirty_state_confirmed_undisturbed": {
+    "STC-code": ["MANIFEST.md5 (untracked)", "results/tsfm/chronos2_shards_c12/ (untracked)"],
+    "paper3": [
+      "Fig1-4.{eps,pdf,png} and figures/fig*.{eps,pdf,png} (modified, unstaged, pre-existing)",
+      "WTF/results/rescue_cache/*.pt (untracked)",
+      "WTF/results/timesfm_*_log.txt (untracked)",
+      "artifacts/.ipynb_checkpoints/, docs/superpowers/specs/.ipynb_checkpoints/ (untracked)"
+    ],
+    "note": "Verified via git status before and after this session's work; none of the above were created, modified, or staged by this session."
+  },
+  "seed0_clean": {
+    "task": "Rerun ACN-EV Student-Attn KD+AT seed 0 from scratch with --no-compile after the original seed0 (torch.compile enabled) hung on DataLoader-worker teardown post-completion.",
+    "pre_launch_asserts": {
+      "cache_mtime_unchanged": {
+        "path": "STC-code/data/ACN-EV/teacher_cache_acn-ev.pt",
+        "expected_mtime": "2026-07-27 05:00:32.278482384 +0000",
+        "observed_mtime_before_launch": "2026-07-27 05:00:32.278482384 +0000",
+        "observed_mtime_after_run": "2026-07-27 05:00:32.278482384 +0000",
+        "result": "PASS — unchanged, confirming this run drew from the identical canonical cache used by all 10 seeds"
+      },
+      "cache_context_alignment_arithmetic": {
+        "acn_ev_total_timesteps": 210529,
+        "acn_ev_nodes": 52,
+        "train_end_idx": 147370,
+        "val_end_idx": 168423,
+        "n_train_windows_expected": 147347,
+        "cache_windows_expected_train_plus_val": 168400,
+        "cache_num_windows_stored": 168400,
+        "cache_num_nodes_stored": 52,
+        "cache_teacher_preds_shape": [168400, 52, 12],
+        "result": "PASS — cache window count and node count match the arithmetic prediction from load_traffic_data('acn-ev') exactly; cache covers the full train split (168400 >= 147347) with the first n_train windows correctly aligned (both cache and train split slide from index 0 of the same underlying series)."
+      }
+    },
+    "command": "conda run --no-capture-output -n chronos_env python -u scripts/train_distill_attention.py --dataset acn-ev --normalize --per-node-norm --batch-size 256 --epochs 50 --num-workers 8 --alpha 0.5 --beta 0.1 --seed 0 --no-compile --checkpoint-tag graphfix_seed0_recompiled_clean",
+    "abnormal_run": {
+      "nmae": 0.9178,
+      "checkpoint": "models/best_student_attention_acn-ev_graphfix_seed0_v1.pth (preserved untouched, not overwritten)",
+      "termination": "torch.compile enabled; hung on DataLoader persistent-worker teardown after printing FINAL TEST RESULTS and writing its checkpoint; manually killed; GPU verified idle afterward"
+    },
+    "clean_rerun": {
+      "nmae": 0.9096,
+      "mae": 0.0084,
+      "rmse": 0.0291,
+      "mape_pct": 57.65,
+      "params": 10412,
+      "early_stopped_epoch": 47,
+      "checkpoint": "models/best_student_attention_acn-ev_graphfix_seed0_recompiled_clean_v1.pth",
+      "termination": "exited cleanly on its own (exit code 0), no-compile, no hang; GPU idle after completion"
+    },
+    "agreement_assessment": {
+      "abs_diff_nmae": 0.0082,
+      "abs_diff_pp": 0.82,
+      "verdict": "DOES NOT agree to the project's usual ~5-6 sig-fig GPU-float-nondeterminism standard (0.9178 vs 0.9096 differ at the 2nd decimal place, not the 5th-6th). This is expected: compile vs no-compile changes the realized kernel/fusion path and therefore the exact floating-point trajectory over 40+ epochs of nonconvex training, which is a materially larger source of divergence than repeated-run float nondeterminism under an identical eager configuration.",
+      "context": "0.9096 falls inside the natural seed-to-seed spread of the other 9 (no-compile) seeds [0.8985, 0.9341], spread 3.56pp -- it is not an outlier relative to sibling seeds, just not a high-precision match to the abnormal run's specific value.",
+      "conclusion": "Per the task's own escape hatch ('recompute rather than assert'), the non-agreement means the original 10-seed statistics do NOT simply stand as published; they were recomputed below with the clean value substituted. The recomputation shows the movement is negligible relative to the effect size (~20pp) and changes no qualitative conclusion."
+    },
+    "recompute_n5_seeds_0to4": {
+      "old_abnormal_seed0": {"effect_pp": 19.44, "cohens_d": 33.15, "ci95_pp": [18.966, 19.88], "wilcoxon_p": 0.0625},
+      "new_clean_seed0":    {"effect_pp": 19.276, "cohens_d": 21.198, "ci95_pp": [18.486, 19.88], "wilcoxon_p": 0.0625},
+      "delta": {"effect_pp": -0.164, "cohens_d": -11.952, "note": "Cohen's d drops proportionally more than effect_pp because d's denominator (sample std of 5 paired diffs) is very sensitive to a single value change at n=5; the point estimate and CI barely move."}
+    },
+    "recompute_n10_seeds_0to9": {
+      "old_abnormal_seed0": {"effect_pp": 20.063, "cohens_d": 18.419, "ci95_pp": [19.464, 20.752], "wilcoxon_p": 0.001953},
+      "new_clean_seed0":    {"effect_pp": 19.981, "cohens_d": 16.196, "ci95_pp": [19.276, 20.729], "wilcoxon_p": 0.001953},
+      "delta": {"effect_pp": -0.082, "cohens_d": -2.223, "note": "n=10 CI and Wilcoxon p are essentially unchanged; new CI nests almost entirely inside the old CI."}
+    },
+    "kd_at_nmae_seeds_0to9_corrected": [0.9096, 0.9341, 0.9083, 0.9136, 0.9109, 0.8985, 0.9172, 0.9112, 0.9329, 0.9167],
+    "task_only_nmae_seeds_0to9_unchanged": [0.7319, 0.7385, 0.717, 0.7143, 0.711, 0.7023, 0.7097, 0.7162, 0.7102, 0.7038],
+    "verdict": "CONFIRMED: the abnormal termination did not corrupt the qualitative finding. The clean value differs from the abnormal value by 0.82pp (larger than routine float nondeterminism, smaller than natural seed variance), and recomputing both the n=5 and n=10 statistics with the clean value substituted moves the effect size by <0.2pp and the Cohen's d by an amount fully explained by n=5/n=10 small-sample sensitivity to a single paired difference. ACN-EV KD+AT remains a huge, highly significant harmful effect (~19-20pp, Wilcoxon p=0.0625 at n=5 / p=0.00195 at n=10) under either the abnormal or the clean seed0 value. Recommend adopting the n=10 clean-seed0 statistics (effect_pp=19.981, d=16.196, CI=[19.276,20.729]) as the new canonical figures going forward, since they are both more precise (10 seeds) and free of any abnormal-termination doubt."
+  },
+  "table6_provenance": {
+    "task": "Locate or refute the manuscript's Table 6 (tau/Accuracy/Correct/False pos./False neg. gate-threshold sensitivity sweep) underlying the abstract's 'never wrongly blocking a beneficial run' claim.",
+    "verdict": "FOUND — but on a different manuscript and a different branch than the one this rev1/experiments session has been maintaining, and with different numbers than stated in the task.",
+    "evidence": {
+      "producing_code": "paper3/WTF/scripts/gate_threshold_sweep.py",
+      "producing_input": "paper3/WTF/results/gate_evidence.csv (9 rows: teacher_nmae, student_task_nmae, student_kd_nmae, teacher_advantage, kd_gain, gate_pass, kd_helped per dataset) + STC-code/results/seasonal_naive_results.json",
+      "producing_output": "paper3/WTF/results/gate_threshold_sweep.csv",
+      "commit": "3deef60 'D2.2b add gate threshold sweep', authored 2026-07-06T15:47:33+07:00",
+      "branches_containing_it": ["origin/RTX", "origin/ieee-access"],
+      "branches_NOT_containing_it": ["DGX", "main", "rev1/experiments (current)"],
+      "consuming_manuscript": "main_ieee.tex (NOT sn-article.tex) -- \\label{tab:threshold_sweep}, Section 'Cross-domain gate correlation and threshold-sensitivity sweep'. Present on origin/RTX (root) and origin/ieee-access (root); sn-article.tex is only archived on origin/ieee-access at archive/springer/sn-article.tex.",
+      "abstract_claim_location": "main_ieee.tex abstract (origin/ieee-access): 'the gate produces zero false positives, so it never wrongly blocks a KD run that would have helped' -- this is the literal source of the phrase quoted in the task.",
+      "sn-article.tex_table6_is_different": "On every branch checked (DGX, main, rev1/experiments), sn-article.tex's actual Table 6 is \\label{tab:significance} 'Statistical characterization of KD effects' -- a per-dataset Cohen's-d/CI table (SDWPF/OPSD-Wind/ACN-EV/ECL/Solar-AL), with no tau column, no Accuracy/Correct/False-pos/False-neg columns, and no threshold sweep of any kind. grep for tau values, '55.6', '44.4', 'False pos', 'False neg' in sn-article.tex on all three branches returns zero matches.",
+      "actual_committed_table_values": {
+        "note": "This is what commit 3deef60 actually produced and what main_ieee.tex actually states -- NOT the numbers in the task prompt.",
+        "rows": [
+          {"tau": 1.25, "accuracy": 0.667, "correct": "6/9", "false_pos": 0, "false_neg": 3},
+          {"tau": 1.5,  "accuracy": 0.667, "correct": "6/9", "false_pos": 0, "false_neg": 3},
+          {"tau": 1.75, "accuracy": 0.667, "correct": "6/9", "false_pos": 0, "false_neg": 3},
+          {"tau": 2.0,  "accuracy": 0.667, "correct": "6/9", "false_pos": 0, "false_neg": 3},
+          {"tau": 2.5,  "accuracy": 0.667, "correct": "6/9", "false_pos": 0, "false_neg": 3},
+          {"tau": 3.0,  "accuracy": 0.556, "correct": "5/9", "false_pos": 0, "false_neg": 4}
+        ]
+      },
+      "task_prompt_numbers_do_not_match": "The task described a plateau at 55.6% (5/9) dropping to 44.4% (4/9) at tau=3.0. The real, committed table plateaus at 66.7% (6/9) dropping to 55.6% (5/9) at tau=3.0 -- every figure in the task's description is exactly one accuracy tier (1/9 = 11.1pp, one dataset) below the real table.",
+      "likely_origin_of_the_discrepancy": "Identified and reproduced exactly. gate_threshold_sweep.py routes each dataset through one of two prediction rules: a teacher/seasonal-naive nMAE ratio-vs-tau rule for datasets with a seasonal-naive reference, or a teacher-advantage-sign fallback for datasets without one. At the time commit 3deef60 was made (2026-07-06), STC-code's results/seasonal_naive_results.json (commit c347241) had seasonal-naive nMAE for only the 5 energy datasets -- so all 4 traffic datasets used the advantage-sign fallback, exactly matching the committed CSV's advantage_fallback_rows=4/seasonal_ratio_rows=5. A later STC-code commit, a735c6b 'SN.2: add 4 traffic datasets to seasonal-naive DATASETS list, re-run', added seasonal-naive nMAE for metr-la/pems-bay/pems03/pems04 too -- but the paper3-side sweep script and its main_ieee.tex prose ('traffic datasets... lack a comparable seasonal-naive reference in this study') were never updated to match. Running gate_threshold_sweep.py's exact logic today against the CURRENT (expanded) seasonal_naive_results.json -- i.e., the naive 'just rerun the recompute' approach, without knowing about this now-stale traffic-fallback assumption -- reroutes all 4 traffic datasets through the ratio-vs-tau path instead of the sign fallback, and reproduces the task's stated numbers (55.6%->44.4%) EXACTLY. This was verified directly: it is the most probable origin of the task prompt's incorrect figures, not a hallucination or a different, undiscovered table."
+    },
+    "rerun_against_corrected_acn-ev_opsd-wind_numbers": {
+      "method": "Faithful reproduction of gate_threshold_sweep.py's original logic (traffic datasets routed through the teacher-advantage-sign fallback, matching main_ieee.tex's stated methodology and the seasonal-naive data actually available at commit time), with only ACN-EV and OPSD-Wind teacher_nmae/teacher_advantage/student_kd_nmae replaced by this session's Batch A/graphfix retrained-teacher values.",
+      "corrected_inputs": {
+        "acn-ev": {"teacher_nmae": 1.3148283958435059, "teacher_advantage": -0.5939415574073792, "seasonal_naive_nmae": 0.42841196060180664, "ratio": 3.0690749016356036, "kd_helped": false, "gate_pass": false},
+        "opsd-wind": {"teacher_nmae": 0.2908771336078644, "teacher_advantage": 0.0331, "seasonal_naive_nmae": 0.39471137523651123, "ratio": 0.7369362827042182, "kd_helped": true, "gate_pass": true}
+      },
+      "corrected_six_rows": [
+        {"tau": 1.25, "accuracy": 0.667, "correct": "6/9", "false_pos": 0, "false_neg": 3},
+        {"tau": 1.5,  "accuracy": 0.667, "correct": "6/9", "false_pos": 0, "false_neg": 3},
+        {"tau": 1.75, "accuracy": 0.667, "correct": "6/9", "false_pos": 0, "false_neg": 3},
+        {"tau": 2.0,  "accuracy": 0.667, "correct": "6/9", "false_pos": 0, "false_neg": 3},
+        {"tau": 2.5,  "accuracy": 0.667, "correct": "6/9", "false_pos": 0, "false_neg": 3},
+        {"tau": 3.0,  "accuracy": 0.667, "correct": "6/9", "false_pos": 0, "false_neg": 3}
+      ],
+      "what_changed": "Only the tau=3.0 row changes, and it improves: ACN-EV's corrected teacher_nmae is materially worse (1.3148 vs the unconfirmed published 1.2551), which pushes its teacher/seasonal-naive ratio from 2.930 (below 3.0, previously a false negative at tau=3.0) to 3.069 (above 3.0, now correctly classified at every tested tau). Accuracy is therefore flat at 66.7% (6/9) across the ENTIRE swept range tau in [1.25, 3.0], not just up to tau=2.5 as in the original table. Zero false positives are preserved at every tau, both before and after correction -- the abstract's 'never wrongly blocks a beneficial run' claim is unaffected and, if anything, slightly strengthened (the plateau is now wider, not narrower).",
+      "opsd-wind_effect": "OPSD-Wind's corrected ratio (0.737) is far below every tested tau (>=1.25) both before and after correction, so it never crosses a threshold in this sweep and contributes nothing to the row-to-row changes."
+    },
+    "scope_note_not_conflated_with_prior_session": "This is the ratio-based tau-sweep table that appears in main_ieee.tex, distinct from the freshly-constructed Delta_T-based gate-threshold sweep this session's own graphfix artifact (rev1_batchA_graphfix.json, threshold_sweep_final) already flagged as 'not a reproduction of an existing table.' That flag was correct for sn-article.tex (which indeed has no such table) but incomplete: it did not search other git branches, where a real, different, ratio-based sweep with its own producing script does exist, feeding a different (IEEE Access) manuscript.",
+    "recommendation_for_manuscript_agent": "(1) sn-article.tex's Table 6 is NOT the table the task described and needs no action on this axis. (2) main_ieee.tex's Table~\\ref{tab:threshold_sweep} (origin/RTX and origin/ieee-access branches) IS real and reproducible, but its traffic-dataset methodology note is now stale (seasonal-naive nMAE exists for traffic datasets today; the script does not use it). (3) If main_ieee.tex is an active, still-being-submitted manuscript, its Table 6 should be regenerated with corrected ACN-EV/OPSD-Wind teacher numbers (six rows above) and its 'traffic datasets lack a comparable seasonal-naive reference' methodology note should be reviewed against current data availability -- decide once, deliberately, whether to keep the advantage-sign fallback for traffic or switch to the now-available ratio rule, rather than leaving the mismatch latent."
+  }
+}

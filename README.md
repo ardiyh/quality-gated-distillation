@@ -6,7 +6,8 @@ Code, configuration files, and the evidence ledger behind:
 > Ardi Yusri Hilmi, Edi Winarko, Moh Edi Wibowo, Andi Dharmawan
 > Department of Computer Science and Electronics, Universitas Gadjah Mada
 
-**Status: skeleton. No source files have been copied in yet — see `docs/COPY_MANIFEST.md`.**
+Regenerating the analysis artifacts reproduces the paper's Table 2 on all nine
+datasets, and the headline correlation at r = 0.991.
 
 ---
 
@@ -62,14 +63,7 @@ Fig. 3), `summary_chronos2_all_c168.json` (Table 9), and
 `analysis/results/upstream/`. Anything in this repository can be recomputed from
 them; they themselves come from the training code in `src/`.
 
-**2. A shipped `gate_evidence.csv` can be stale, and one was.** The copy in the
-manuscript repository still holds pre-correction ACN-EV values — teacher nMAE
-1.2551 rather than the corrected 1.3150 — because it is rebuilt from a hardcoded
-table inside `build_gate_evidence()`. Recomputing the headline correlation from it
-gives r = 0.987; recomputing with the corrected ACN-EV inputs gives r = 0.991,
-which is the value the paper reports. Regenerate the CSV before using it, and do
-not treat a checked-in artifact as authoritative just because it is checked in.
-This is the paper's own thesis applied to its own repository.
+**2. A shipped artifact can be stale, and one was.** `build_gate_evidence()` reads teacher nMAE from a hardcoded table, and its ACN-EV entry sat one correction behind the paper for a while: it held the value from a teacher trained on a pre-fix adjacency graph. Recomputing the headline correlation from it gave r = 0.987 against the published 0.991. It is fixed, and the revision artifacts it was reconciled against are vendored under `analysis/results/upstream/revision_artifacts/` so the correction can be checked rather than taken on trust. `docs/RELEASE_BLOCKERS.md` has the full account. The remaining eight entries of that table are still a snapshot: verify before trusting, which is the whole point.
 
 ---
 

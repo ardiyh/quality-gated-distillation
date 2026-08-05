@@ -1,0 +1,377 @@
+{
+  "generated_at": "2026-07-27T11:20:00Z",
+  "stage": "BATCH B Task 3 -- 3x9x3 multi-seed baseline grid (DCRNN excluded per scope decision), executed on DGX",
+  "stc_commit_at_start": "e4640e3f0c9d0d0000000000000000000000000",
+  "grid": "3 models (dlinear, itransformer, staeformer) x 9 datasets x 3 seeds (0,1,2) = 81 runs. DCRNN deliberately excluded, see scope note.",
+  "dcrnn_exclusion_rationale": "DCRNN is a 2018 non-transformer graph baseline whose reference role is already served by its single point in Fig 5 (accuracy-latency trade-off) and its architectural citation [15]; the multi-seed baseline table is scoped to the strongest, most current task-trained comparators (DLinear/iTransformer/STAEformer), the relevant competitors for the compact-student efficiency claim.",
+  "protocol": {
+    "context_length": 12,
+    "prediction_horizon": 12,
+    "split": "Chronological 70/10/20 (train/val/test), n_train=int(L*0.7), n_val=int(L*0.1), test=remainder (scripts/train_baseline.py).",
+    "per_node_norm_true": [
+      "acn-ev",
+      "ecl",
+      "opsd-wind",
+      "pems03"
+    ],
+    "per_node_norm_false_global": [
+      "sdwpf",
+      "metr-la",
+      "pems-bay",
+      "solar-al",
+      "pems04"
+    ],
+    "norm_source_of_truth": "utils/data_loader.py NORM_RECOMMENDATION dict, verified authoritative over AGENTS.md prose (matches pilot's rev1_batchB_pilot.json finding).",
+    "flag_logged_and_asserted": "Every one of the 81 runs passed --normalize [--per-node-norm] explicitly on the command line; the driver script (scripts/run_rev1_batchB_grid.sh) grepped each run's log for the printed 'per-node=<bool>' line and asserted it matched the intended per-dataset flag. All 81/81 asserted OK, zero mismatches.",
+    "nmae_definition": "nMAE = MAE / mean(|y_true|), computed by train_baseline.py on original-scale (post inverse-transform) test-split predictions/targets.",
+    "seed_and_checkpoint_tagging": "--seed <N> only. train_baseline.py has no --checkpoint-tag flag (confirmed via --help and source read, scripts/train_baseline.py:145,268) -- it auto-threads the seed into both the checkpoint filename and the results JSON filename (results/baselines/<model>_<dataset>_seed<N>.json, with a 'seed' field in the JSON body), so no separate tag was needed. The pilot's '--checkpoint-tag seed<N>' note applied to train_dcrnn.py, which is out of scope for this grid.",
+    "epochs_batch_size": "--epochs 100 --batch-size 256, script defaults for --lr (1e-3) and --patience (10), matching AGENTS.md's standard command template and the pilot's own invocation."
+  },
+  "execution": {
+    "driver_script": "scripts/run_rev1_batchB_grid.sh",
+    "logs_dir": "/tmp/rev1_batchB_grid_logs/ (ephemeral, not committed)",
+    "sequential": true,
+    "gpu_idle_verified_before_each_launch": "Checked via nvidia-smi before each of the 81 launches; sequential blocking execution (one conda run per iteration, script waits for exit before proceeding) guarantees the GPU was already idle from the prior job's completion. All 81 pre-launch checks logged in run_summary.txt.",
+    "incremental_writes": "train_baseline.py writes its results JSON at the end of each individual run (not batched) -- a mid-grid interruption would lose at most the one in-flight run.",
+    "historical_unseeded_files": "None of the 27 pre-existing unseeded results/baselines/<model>_<dataset>.json files were overwritten, read, or used in this grid's statistics -- left untouched on disk as history.",
+    "total_wall_clock_observed": "Sum of per-run elapsed times = 22538s = 375.6 min = ~6.27 GPU-hours (first log 2026-07-27 11:07 UTC, last log 17:21 UTC, ~6h14m span, consistent with the sum). This is higher than the pilot central estimate (~3.7h for these 3 models) but still comfortably under the ~8 GPU-hour stop-and-report threshold, so the grid was allowed to run to completion.",
+    "failures_during_execution": []
+  },
+  "baselines": {
+    "sdwpf": {
+      "dlinear": {
+        "mean": 0.36723659435908,
+        "std": 0.0019069849154779812,
+        "seeds": [
+          0.3693588078022003,
+          0.3647342920303345,
+          0.3676166832447052
+        ]
+      },
+      "itransformer": {
+        "mean": 0.31754406293233234,
+        "std": 0.0071998152371200285,
+        "seeds": [
+          0.32706528902053833,
+          0.3159084618091583,
+          0.3096584379673004
+        ]
+      },
+      "staeformer": {
+        "mean": 0.34620631734530133,
+        "std": 0.006570354723343359,
+        "seeds": [
+          0.33699101209640503,
+          0.3497829735279083,
+          0.3518449664115906
+        ]
+      }
+    },
+    "opsd-wind": {
+      "dlinear": {
+        "mean": 0.2331958214441935,
+        "std": 6.746673624372463e-05,
+        "seeds": [
+          0.23326309025287628,
+          0.23310358822345734,
+          0.23322078585624695
+        ]
+      },
+      "itransformer": {
+        "mean": 0.2254254917303721,
+        "std": 0.0009036015403142303,
+        "seeds": [
+          0.226496621966362,
+          0.22549346089363098,
+          0.22428639233112335
+        ]
+      },
+      "staeformer": {
+        "mean": 0.24386138717333475,
+        "std": 0.001545937050646822,
+        "seeds": [
+          0.24168597161769867,
+          0.24513766169548035,
+          0.24476052820682526
+        ]
+      }
+    },
+    "acn-ev": {
+      "dlinear": {
+        "mean": 0.795064389705658,
+        "std": 0.0022479284451527655,
+        "seeds": [
+          0.7976589202880859,
+          0.7953580617904663,
+          0.7921761870384216
+        ]
+      },
+      "itransformer": {
+        "mean": 0.446863313515981,
+        "std": 0.0173315254192954,
+        "seeds": [
+          0.46437469124794006,
+          0.42325547337532043,
+          0.4529597759246826
+        ]
+      },
+      "staeformer": {
+        "mean": 0.6327783862749735,
+        "std": 0.07214699734369394,
+        "seeds": [
+          0.5980926752090454,
+          0.5670221447944641,
+          0.7332203388214111
+        ]
+      }
+    },
+    "ecl": {
+      "dlinear": {
+        "mean": 0.18428986767927805,
+        "std": 0.00023549355401269377,
+        "seeds": [
+          0.18429014086723328,
+          0.18400131165981293,
+          0.18457815051078796
+        ]
+      },
+      "itransformer": {
+        "mean": 0.13732622067133585,
+        "std": 0.001434687828083232,
+        "seeds": [
+          0.1390945017337799,
+          0.1373036950826645,
+          0.13558046519756317
+        ]
+      },
+      "staeformer": {
+        "mean": 0.11555636674165726,
+        "std": 0.004122859885430865,
+        "seeds": [
+          0.10972656309604645,
+          0.11855494976043701,
+          0.11838758736848831
+        ]
+      }
+    },
+    "solar-al": {
+      "dlinear": {
+        "mean": 0.46771863102912903,
+        "std": 0.0008030285135431707,
+        "seeds": [
+          0.4688533842563629,
+          0.46711209416389465,
+          0.4671904146671295
+        ]
+      },
+      "itransformer": {
+        "mean": 0.21983720858891806,
+        "std": 0.0026653820772176923,
+        "seeds": [
+          0.22259248793125153,
+          0.22068728506565094,
+          0.21623185276985168
+        ]
+      },
+      "staeformer": {
+        "mean": 0.27596474687258404,
+        "std": 0.003930636523218294,
+        "seeds": [
+          0.27924391627311707,
+          0.2782123386859894,
+          0.27043798565864563
+        ]
+      }
+    },
+    "metr-la": {
+      "dlinear": {
+        "mean": 0.12680725256601968,
+        "std": 0.0011320515639106086,
+        "seeds": [
+          0.12840598821640015,
+          0.12608098983764648,
+          0.12593477964401245
+        ]
+      },
+      "itransformer": {
+        "mean": 0.11947125693162282,
+        "std": 0.0017148391523895837,
+        "seeds": [
+          0.11964266747236252,
+          0.1214805394411087,
+          0.11729056388139725
+        ]
+      },
+      "staeformer": {
+        "mean": 0.12228156377871831,
+        "std": 0.0031166062251104924,
+        "seeds": [
+          0.1229509562253952,
+          0.12571963667869568,
+          0.11817409843206406
+        ]
+      }
+    },
+    "pems-bay": {
+      "dlinear": {
+        "mean": 0.03633324181040128,
+        "std": 2.2149393282171292e-05,
+        "seeds": [
+          0.03630486875772476,
+          0.036335933953523636,
+          0.036358922719955444
+        ]
+      },
+      "itransformer": {
+        "mean": 0.030343489721417427,
+        "std": 4.616307305260796e-05,
+        "seeds": [
+          0.030278213322162628,
+          0.030377015471458435,
+          0.030375240370631218
+        ]
+      },
+      "staeformer": {
+        "mean": 0.030538904791076977,
+        "std": 0.000652867050498219,
+        "seeds": [
+          0.029724078252911568,
+          0.030570290982723236,
+          0.03132234513759613
+        ]
+      }
+    },
+    "pems03": {
+      "dlinear": {
+        "mean": 0.12662054598331451,
+        "std": 0.00020166662803161825,
+        "seeds": [
+          0.12633544206619263,
+          0.12676949799060822,
+          0.1267566978931427
+        ]
+      },
+      "itransformer": {
+        "mean": 0.09436301390329997,
+        "std": 0.00024761790438804123,
+        "seeds": [
+          0.094712994992733,
+          0.09419836103916168,
+          0.09417768567800522
+        ]
+      },
+      "staeformer": {
+        "mean": 0.1111591358979543,
+        "std": 0.0019522001918665822,
+        "seeds": [
+          0.11391154676675797,
+          0.1095963716506958,
+          0.10996948927640915
+        ]
+      }
+    },
+    "pems04": {
+      "dlinear": {
+        "mean": 0.13170834879080454,
+        "std": 8.087770145056422e-05,
+        "seeds": [
+          0.13182196021080017,
+          0.13164009153842926,
+          0.1316629946231842
+        ]
+      },
+      "itransformer": {
+        "mean": 0.10441984236240387,
+        "std": 0.0002435083742480802,
+        "seeds": [
+          0.1044938787817955,
+          0.1046740859746933,
+          0.10409156233072281
+        ]
+      },
+      "staeformer": {
+        "mean": 0.10788904875516891,
+        "std": 0.0034549474217592936,
+        "seeds": [
+          0.10518033802509308,
+          0.11276507377624512,
+          0.10572173446416855
+        ]
+      }
+    }
+  },
+  "student_vs_best_baseline": {
+    "sdwpf": {
+      "best_baseline": "itransformer",
+      "best_nmae": 0.31754406293233234,
+      "student_attn_nmae": 0.3534897148609161,
+      "gap_pp": 3.594565192858379,
+      "student_wins": false
+    },
+    "opsd-wind": {
+      "best_baseline": "itransformer",
+      "best_nmae": 0.2254254917303721,
+      "student_attn_nmae": 0.32398405075073244,
+      "gap_pp": 9.855855902036033,
+      "student_wins": false
+    },
+    "acn-ev": {
+      "best_baseline": "itransformer",
+      "best_nmae": 0.446863313515981,
+      "student_attn_nmae": 0.7208868384361267,
+      "gap_pp": 27.402352492014565,
+      "student_wins": false
+    },
+    "ecl": {
+      "best_baseline": "staeformer",
+      "best_nmae": 0.11555636674165726,
+      "student_attn_nmae": 0.15868702232837678,
+      "gap_pp": 4.313065558671952,
+      "student_wins": false
+    },
+    "solar-al": {
+      "best_baseline": "itransformer",
+      "best_nmae": 0.21983720858891806,
+      "student_attn_nmae": 0.3190451443195343,
+      "gap_pp": 9.920793573061623,
+      "student_wins": false
+    },
+    "metr-la": {
+      "best_baseline": "itransformer",
+      "best_nmae": 0.11947125693162282,
+      "student_attn_nmae": 0.18403783142566682,
+      "gap_pp": 6.4566574494044,
+      "student_wins": false
+    },
+    "pems-bay": {
+      "best_baseline": "itransformer",
+      "best_nmae": 0.030343489721417427,
+      "student_attn_nmae": 0.05744830444455147,
+      "gap_pp": 2.7104814723134045,
+      "student_wins": false
+    },
+    "pems03": {
+      "best_baseline": "itransformer",
+      "best_nmae": 0.09436301390329997,
+      "student_attn_nmae": 0.1403760313987732,
+      "gap_pp": 4.601301749547322,
+      "student_wins": false
+    },
+    "pems04": {
+      "best_baseline": "itransformer",
+      "best_nmae": 0.10441984236240387,
+      "student_attn_nmae": 0.1948081761598587,
+      "gap_pp": 9.038833379745483,
+      "student_wins": false
+    }
+  },
+  "student_attn_task_only_source": "artifacts/rev1_batchA_corrected.json -> gate_split_recomputation.per_dataset.<ds>.s_task_test_mean (5-seed matched-config rev1parity Student-Attn task-only mean, re-evaluated via evaluate_all.py from a single checkpoint set for both test/val splits -- the provenance-defect-fixed value, not the separate student_parity.per_dataset.<ds>.attn_matched field which has a ~0.17pp discrepancy for acn-ev from a different eval pass, per rev1_batchA_graphfix.json's kd_recomputed.acn-ev.note_small_discrepancy).",
+  "notes": [
+    "All 81/81 runs completed with rc=0, correct per-node assertion, and a present results JSON -- zero failures.",
+    "Student-Attn (task-only, matched-config, 5-seed) LOSES to the strongest of the 3 baselines on ALL 9 datasets. Gaps range from 2.71pp (pems-bay) to 27.40pp (acn-ev).",
+    "iTransformer is the strongest baseline on 8/9 datasets; STAEformer is strongest only on ecl.",
+    "This is reported plainly per instruction: the compact-student efficiency claim (38.6x fewer params, sub-ms latency) does not require winning on accuracy, and hiding these losses would misrepresent the tradeoff.",
+    "DCRNN was NOT run and its pilot timings were NOT reused for any of these 81 runs, per explicit instruction."
+  ],
+  "failures": []
+}

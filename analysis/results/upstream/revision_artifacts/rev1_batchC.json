@@ -1,0 +1,547 @@
+{
+  "generated_at": "2026-07-30T04:35:57Z",
+  "ab_grid": {
+    "metr-la": {
+      "0.1_0.0": {
+        "mean": 0.1833,
+        "std": 0.0007,
+        "seeds": [
+          0.1834,
+          0.1825,
+          0.1841
+        ]
+      },
+      "0.1_0.05": {
+        "mean": 0.183,
+        "std": 0.0008,
+        "seeds": [
+          0.1827,
+          0.1823,
+          0.1841
+        ]
+      },
+      "0.1_0.1": {
+        "mean": 0.1834,
+        "std": 0.0006,
+        "seeds": [
+          0.1834,
+          0.1827,
+          0.1842
+        ]
+      },
+      "0.1_0.5": {
+        "mean": 0.1834,
+        "std": 0.0007,
+        "seeds": [
+          0.1833,
+          0.1826,
+          0.1843
+        ]
+      },
+      "0.5_0.0": {
+        "mean": 0.1814,
+        "std": 0.0009,
+        "seeds": [
+          0.1811,
+          0.1804,
+          0.1826
+        ]
+      },
+      "0.5_0.05": {
+        "mean": 0.1813,
+        "std": 0.0008,
+        "seeds": [
+          0.1811,
+          0.1804,
+          0.1823
+        ]
+      },
+      "0.5_0.1": {
+        "mean": 0.1814,
+        "std": 0.0009,
+        "seeds": [
+          0.1811,
+          0.1804,
+          0.1826
+        ]
+      },
+      "0.5_0.5": {
+        "mean": 0.1812,
+        "std": 0.0008,
+        "seeds": [
+          0.1811,
+          0.1803,
+          0.1823
+        ]
+      },
+      "1.0_0.0": {
+        "mean": 0.1803,
+        "std": 0.0009,
+        "seeds": [
+          0.179,
+          0.1809,
+          0.181
+        ]
+      },
+      "1.0_0.05": {
+        "mean": 0.1808,
+        "std": 0.0002,
+        "seeds": [
+          0.1805,
+          0.181,
+          0.1809
+        ]
+      },
+      "1.0_0.1": {
+        "mean": 0.1808,
+        "std": 0.0003,
+        "seeds": [
+          0.1804,
+          0.181,
+          0.1809
+        ]
+      },
+      "1.0_0.5": {
+        "mean": 0.1802,
+        "std": 0.001,
+        "seeds": [
+          0.1788,
+          0.1809,
+          0.1808
+        ]
+      }
+    },
+    "pems03": {
+      "0.1_0.0": {
+        "mean": 0.1403,
+        "std": 0.0005,
+        "seeds": [
+          0.1397,
+          0.1401,
+          0.141
+        ]
+      },
+      "0.1_0.05": {
+        "mean": 0.1401,
+        "std": 0.0006,
+        "seeds": [
+          0.1396,
+          0.1398,
+          0.1409
+        ]
+      },
+      "0.1_0.1": {
+        "mean": 0.1401,
+        "std": 0.0004,
+        "seeds": [
+          0.1401,
+          0.1396,
+          0.1407
+        ]
+      },
+      "0.1_0.5": {
+        "mean": 0.1405,
+        "std": 0.0003,
+        "seeds": [
+          0.1405,
+          0.1401,
+          0.1408
+        ]
+      },
+      "0.5_0.0": {
+        "mean": 0.1418,
+        "std": 0.0002,
+        "seeds": [
+          0.1417,
+          0.142,
+          0.1416
+        ]
+      },
+      "0.5_0.05": {
+        "mean": 0.1419,
+        "std": 0.0002,
+        "seeds": [
+          0.142,
+          0.1421,
+          0.1416
+        ]
+      },
+      "0.5_0.1": {
+        "mean": 0.1418,
+        "std": 0.0002,
+        "seeds": [
+          0.1419,
+          0.142,
+          0.1416
+        ]
+      },
+      "0.5_0.5": {
+        "mean": 0.1422,
+        "std": 0.0002,
+        "seeds": [
+          0.1425,
+          0.1421,
+          0.142
+        ]
+      },
+      "1.0_0.0": {
+        "mean": 0.1441,
+        "std": 0.0003,
+        "seeds": [
+          0.144,
+          0.1445,
+          0.1438
+        ]
+      },
+      "1.0_0.05": {
+        "mean": 0.1441,
+        "std": 0.0003,
+        "seeds": [
+          0.144,
+          0.1445,
+          0.1438
+        ]
+      },
+      "1.0_0.1": {
+        "mean": 0.144,
+        "std": 0.0004,
+        "seeds": [
+          0.144,
+          0.1445,
+          0.1434
+        ]
+      },
+      "1.0_0.5": {
+        "mean": 0.1441,
+        "std": 0.0002,
+        "seeds": [
+          0.144,
+          0.1444,
+          0.144
+        ]
+      }
+    },
+    "ecl": {
+      "0.1_0.0": {
+        "mean": 0.1545,
+        "std": 0.0004,
+        "seeds": [
+          0.155,
+          0.1544,
+          0.1541
+        ]
+      },
+      "0.1_0.05": {
+        "mean": 0.1565,
+        "std": 0.0025,
+        "seeds": [
+          0.1551,
+          0.16,
+          0.1544
+        ]
+      },
+      "0.1_0.1": {
+        "mean": 0.155,
+        "std": 0.0006,
+        "seeds": [
+          0.155,
+          0.1557,
+          0.1542
+        ]
+      },
+      "0.1_0.5": {
+        "mean": 0.1563,
+        "std": 0.002,
+        "seeds": [
+          0.155,
+          0.1591,
+          0.1547
+        ]
+      },
+      "0.5_0.0": {
+        "mean": 0.1591,
+        "std": 0.0036,
+        "seeds": [
+          0.1572,
+          0.1641,
+          0.156
+        ]
+      },
+      "0.5_0.05": {
+        "mean": 0.1586,
+        "std": 0.0037,
+        "seeds": [
+          0.1567,
+          0.1638,
+          0.1554
+        ]
+      },
+      "0.5_0.1": {
+        "mean": 0.1592,
+        "std": 0.0039,
+        "seeds": [
+          0.157,
+          0.1647,
+          0.1559
+        ]
+      },
+      "0.5_0.5": {
+        "mean": 0.159,
+        "std": 0.004,
+        "seeds": [
+          0.1569,
+          0.1646,
+          0.1555
+        ]
+      },
+      "1.0_0.0": {
+        "mean": 0.1603,
+        "std": 0.0022,
+        "seeds": [
+          0.1581,
+          0.1633,
+          0.1596
+        ]
+      },
+      "1.0_0.05": {
+        "mean": 0.1599,
+        "std": 0.0025,
+        "seeds": [
+          0.1569,
+          0.1631,
+          0.1598
+        ]
+      },
+      "1.0_0.1": {
+        "mean": 0.1601,
+        "std": 0.0019,
+        "seeds": [
+          0.1583,
+          0.1628,
+          0.1592
+        ]
+      },
+      "1.0_0.5": {
+        "mean": 0.1605,
+        "std": 0.0025,
+        "seeds": [
+          0.1577,
+          0.1638,
+          0.1601
+        ]
+      }
+    },
+    "acn-ev": {
+      "0.1_0.0": {
+        "mean": 0.7329,
+        "std": 0.0173,
+        "seeds": [
+          0.7572,
+          0.723,
+          0.7185
+        ]
+      },
+      "0.1_0.05": {
+        "mean": 0.7621,
+        "std": 0.0141,
+        "seeds": [
+          0.7452,
+          0.7798,
+          0.7612
+        ]
+      },
+      "0.1_0.1": {
+        "mean": 0.7534,
+        "std": 0.0188,
+        "seeds": [
+          0.7403,
+          0.7799,
+          0.7399
+        ]
+      },
+      "0.1_0.5": {
+        "mean": 0.7531,
+        "std": 0.0179,
+        "seeds": [
+          0.7762,
+          0.7505,
+          0.7326
+        ]
+      },
+      "0.5_0.0": {
+        "mean": 0.91,
+        "std": 0.0153,
+        "seeds": [
+          0.9203,
+          0.9212,
+          0.8884
+        ]
+      },
+      "0.5_0.05": {
+        "mean": 0.9189,
+        "std": 0.0206,
+        "seeds": [
+          0.9044,
+          0.9481,
+          0.9043
+        ]
+      },
+      "0.5_0.1": {
+        "mean": 0.9179,
+        "std": 0.0177,
+        "seeds": [
+          0.9244,
+          0.9356,
+          0.8937
+        ]
+      },
+      "0.5_0.5": {
+        "mean": 0.891,
+        "std": 0.0208,
+        "seeds": [
+          0.8685,
+          0.9186,
+          0.8859
+        ]
+      },
+      "1.0_0.0": {
+        "mean": 1.0307,
+        "std": 0.0057,
+        "seeds": [
+          1.0299,
+          1.0241,
+          1.038
+        ]
+      },
+      "1.0_0.05": {
+        "mean": 1.0364,
+        "std": 0.015,
+        "seeds": [
+          1.0372,
+          1.0543,
+          1.0176
+        ]
+      },
+      "1.0_0.1": {
+        "mean": 1.0253,
+        "std": 0.0072,
+        "seeds": [
+          1.0206,
+          1.0355,
+          1.0199
+        ]
+      },
+      "1.0_0.5": {
+        "mean": 1.0322,
+        "std": 0.0166,
+        "seeds": [
+          1.0274,
+          1.0545,
+          1.0146
+        ]
+      }
+    }
+  },
+  "ab_replication_verdict": "UPDATED after Task 1.1 (ECL+ACN-EV, 3-seed) completed: the alpha-driven degradation trend is present, same direction, on THREE of four datasets checked (ecl, acn-ev, pems03) but at wildly different magnitudes, and absent on the fourth (metr-la). 3-seed swings at beta=0, alpha 0.1->1.0: acn-ev +29.78pp (0.7329->1.0307, large effect, small per-cell std ~0.6-2.1pp -- a robust, real effect), ecl +0.58pp (0.1545->0.1603, tiny effect, std ~0.2-0.4pp -- real but practically negligible), pems03 +0.38pp (0.1403->0.1441, tiny, same direction as ecl/acn-ev), metr-la -0.31pp (0.1833->0.1803, i.e. NO consistent degradation, direction is if anything reversed, within noise). CONCLUSION: the *direction* of output-KD sensitivity to alpha (higher alpha allocates more weight to a possibly-poor teacher signal, and this is not free) is not unique to ACN-EV -- it shows up faintly on ecl and pems03 too. But the *catastrophic magnitude* (30pp) remains specific to ACN-EV; on every other dataset tested the effect is 50-80x smaller and would not change any qualitative modeling decision. The manuscript's contribution #3 should be stated as: ACN-EV is a magnitude outlier in a direction that other datasets show only faintly, not a mechanism that is unique in kind -- this is a more precise and defensible claim than either 'universal' or 'ACN-EV-only'.",
+  "ab_default_cell_position": {
+    "ecl": "3-seed (this session, Task 1.1): rank 8/12, mean=0.1592, +0.47pp from optimum (0.1545), grid range 0.60pp -- mid-range, mildly suboptimal but small in absolute terms. SUPERSEDES the earlier single-seed reading (rank 5/12, +0.16pp) -- multi-seed data shows slightly worse relative standing for the default, though still a minor effect.",
+    "acn-ev": "3-seed (this session, Task 1.1): rank 7/12, mean=0.9179, +18.50pp from optimum (0.7329), grid range 30.35pp -- confirms the single-seed finding (rank 7/12, +21.30pp, range 36.18pp): mid-rank but far from optimal, every cell harmful, default is neither best nor worst. Multi-seed std per cell (~0.6-2.1pp) is small relative to the 30pp effect size -- this is a robust, not noise-driven, finding.",
+    "metr-la": "3-seed (Task 1.2): rank 8/12, +0.12pp from optimum, grid range 0.32pp -- mid-range but flat grid, choice barely matters",
+    "pems03": "3-seed (Task 1.2): rank 6/12, +0.17pp from optimum, grid range 0.40pp -- mid-range but flat grid, choice barely matters"
+  },
+  "zero_shot_traffic": {
+    "metr-la": {
+      "Moirai-1.0-R-base": 0.1554,
+      "TimesFM-2.5-200M": null,
+      "Chronos-2-c12": 0.1461,
+      "windows_used": 1000,
+      "cache_alignment_verified": true
+    },
+    "pems-bay": {
+      "Moirai-1.0-R-base": 0.024,
+      "TimesFM-2.5-200M": null,
+      "Chronos-2-c12": 0.0225,
+      "windows_used": 1000,
+      "cache_alignment_verified": true
+    },
+    "pems03": {
+      "Moirai-1.0-R-base": 0.185,
+      "TimesFM-2.5-200M": null,
+      "Chronos-2-c12": 0.166,
+      "windows_used": 1000,
+      "cache_alignment_verified": true
+    },
+    "pems04": {
+      "Moirai-1.0-R-base": 0.1546,
+      "TimesFM-2.5-200M": null,
+      "Chronos-2-c12": 0.1409,
+      "windows_used": 1000,
+      "cache_alignment_verified": true
+    }
+  },
+  "pilot_timings": {
+    "task1_ab_grid_cells_seconds": {
+      "acn-ev": 222.1,
+      "ecl": 1428.5,
+      "metr-la": 121.5,
+      "pems03": 307.1,
+      "note": "one representative (alpha=0.5,beta=0.1,seed=0) full 50-epoch training run per dataset, matched/rev1parity config"
+    },
+    "task2_10window_seconds": {
+      "metr-la": {
+        "moirai": 33,
+        "timesfm": 160,
+        "chronos2": 10
+      },
+      "pems-bay": {
+        "moirai": 43,
+        "timesfm": 234,
+        "chronos2": 11
+      },
+      "pems03": {
+        "moirai": 47,
+        "timesfm": 266,
+        "chronos2": 11
+      },
+      "pems04": {
+        "moirai": 41,
+        "timesfm": 233,
+        "chronos2": 10
+      }
+    },
+    "task2_1000window_seconds": {
+      "chronos2": {
+        "metr-la": 56,
+        "pems-bay": 84,
+        "pems03": 88,
+        "pems04": 78
+      },
+      "moirai": {
+        "metr-la": 2172,
+        "pems-bay": 3400,
+        "pems03": 3738,
+        "pems04": 3154
+      }
+    },
+    "task2_1000window_totals_seconds": {
+      "chronos2_sum": 306,
+      "moirai_sum": 12464,
+      "total": 12770
+    }
+  },
+  "notes": [
+    "Task 1.1 (ECL+ACN-EV multi-seed grid, 72 runs) projected ~16.5 GPU-hours (ECL 1428.5s/run x36=14.29h dominant due to dense 34260-edge graph vs sparse traffic graphs, plus ACN-EV 222s/run x36=2.22h), exceeding the ~15hr stop-and-report threshold -- NOT executed, held for user go-ahead.",
+    "TimesFM skipped for all 4 traffic datasets: pilot rate (16-26.6s/window observed) extrapolates to ~24.8 GPU-hours for 1000 windows x 4 datasets alone, consuming essentially the entire ~25hr Task 2 budget by itself. Chronos-2 and Moirai both completed at the full 1000-window protocol matching the existing energy-dataset Table 7 rows exactly (actual measured total: Chronos-2 306s + Moirai 12464s = 12770s = 3.55h, well under budget).",
+    "Chronos-2 ran far faster than naive pilot-rate linear extrapolation predicted (56-88s actual for 1000 windows vs ~1000-1100s naive extrapolation from the 10-window pilot) due to window-batching efficiency at scale (window_batch_size=64 amortizes fixed overhead).",
+    "rev1parity matched config (scheduler=ReduceLROnPlateau present, patience=10) confirmed hardcoded default in train_distill_attention.py (not a CLI flag) via source read before any Task 1 runs.",
+    "ACN-EV teacher cache/context alignment verified arithmetically before Task 1 pilot: cache num_windows=168400 matches train+val split arithmetic exactly (train_end=147370, val_end=168423, input_len=output_len=12), confirming the retrained-teacher graphfix cache (mtime 2026-07-27 05:00) is correctly aligned, not the stale pre-fix cache.",
+    "Chronos-2 c12 zero-shot evaluation (evaluate_chronos2_default.py) does not use any separate pre-built cache file -- context_length/prediction_length are passed directly as CLI args and used consistently throughout window construction, so the documented 156-timestep (168 vs 12) Case-1 cache-misalignment failure mode structurally cannot occur in this script (it is specific to cache_chronos2_forecasts.py's KD-training cache pipeline, not this live-inference benchmarking script). context_length=12 confirmed in every one of the 4 output JSONs.",
+    "All 72 Task 1.2 grid records: 0 FAILED, per_node_norm_assert_pass=True for all 36 pems03 records, per_node_norm_requested=False for all 36 metr-la records.",
+    "Total GPU time this session: Task1 pilots (4 cells) ~34min + Task1.2 grid 14633s(4.07h) + Task2 pilots (12x10-window) ~24min + Task2 full (8 runs) 12770s(3.55h) = approximately 8.3 GPU-hours actually consumed, well under the combined ~40hr nominal ceiling (15hr Task1.2-scope + 25hr Task2).",
+    "UPDATE (data discovered 2026-07-30): Task 1.1 (ECL+ACN-EV multi-seed grid, 72 runs) was executed after the original stop-and-report -- found completed on disk at artifacts/rev1_batchC_grid_ecl_acnev.jsonl (dated 2026-07-29 19:12 UTC), using the same driver pattern/checkpoint-tag convention (rev1batchC_task11_*). 72/72 succeeded, 0 failures, all per_node_norm assertions passed. Total wall-clock 56734s = 15.76 GPU-hours (close to the 16.5h projection, slightly under). Provenance of who/what launched this run was not directly observed by this session -- treated as legitimate given the driver script, checkpoint tags, and log structure exactly match this session's own Task 1.1 tooling.",
+    "The Task 1.1 multi-seed data revises the Task 1.3 replication verdict: the alpha-degradation direction is NOT unique to ACN-EV (ecl and pems03 show the same direction faintly), but the catastrophic MAGNITUDE (30pp) is unique to ACN-EV (50-80x larger than the next-largest effect). See updated ab_replication_verdict."
+  ],
+  "failures": [
+    "TimesFM traffic zero-shot rows (all 4 datasets): not run, cost-prohibitive (~24.8 GPU-hr projected for 1000 windows x 4 datasets alone, based on pilot rate of 16-26.6s/window)"
+  ]
+}
