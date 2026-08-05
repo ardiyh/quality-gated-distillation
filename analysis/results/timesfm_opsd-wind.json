@@ -1,0 +1,14 @@
+{
+  "dataset": "opsd-wind",
+  "model": "TimesFM-2.5-200M",
+  "mae": 890.80908203125,
+  "rmse": 1987.6002197265625,
+  "mape": 25.55988121032715,
+  "nmae": 0.22765488922595978,
+  "mase": 6.124378863532799,
+  "latency_ms": 70.37767468439415,
+  "params": 200000000,
+  "context_length": 12,
+  "horizon_length": 12,
+  "windows": 1000
+}

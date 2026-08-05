@@ -1,0 +1,18 @@
+Paper 3 MLJ artifact summary
+============================
+Gate evidence rows: 9
+Pearson correlation teacher_advantage vs kd_gain: r=0.987, p=0.0000
+Spearman correlation teacher_advantage vs kd_gain: rho=0.733, p=0.0246
+Gate-pass but KD-not-helped rows: 2
+
+Most harmful KD cases:
+- acn-ev: teacher_advantage=-0.5404, kd_gain=-0.2272
+- solar-al: teacher_advantage=-0.0802, kd_gain=-0.0093
+- ecl: teacher_advantage=0.0080, kd_gain=-0.0025
+
+Best Chronos-2 teacher-candidate nMAE rows among energy datasets:
+- ecl: nMAE=0.0606, latency=820.5 ms
+- solar-al: nMAE=0.1813, latency=310.4 ms
+- opsd-wind: nMAE=0.2267, latency=16.9 ms
+- acn-ev: nMAE=0.2828, latency=117.4 ms
+- sdwpf: nMAE=0.3033, latency=294.3 ms

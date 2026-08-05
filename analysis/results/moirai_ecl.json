@@ -1,0 +1,14 @@
+{
+  "dataset": "ecl",
+  "model": "MOIRAI-1.0-R-base",
+  "mae": 1200.8431396484375,
+  "rmse": 11939.638671875,
+  "mape": 47.0058798789978,
+  "nmae": 0.4631597697734833,
+  "mase": 5.3480482326325,
+  "latency_ms": 10.187512496243249,
+  "params": 311000000,
+  "context_length": 12,
+  "horizon_length": 12,
+  "windows": 1000
+}

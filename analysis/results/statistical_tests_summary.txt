@@ -1,0 +1,79 @@
+Paper 3 Statistical Tests
+========================================
+
+Test: Paired Wilcoxon signed-rank (two-sided)
+Effect size: Cohen's d on paired differences
+Bootstrap: 10,000 resamples, 95% CI
+
+--- SDWPF ---
+  Task-only nMAE: [0.3586 0.3623 0.3598 0.3514 0.3515] → mean=0.3567
+  KD+AT nMAE:     [0.359  0.3472 0.3458 0.3605 0.3617] → mean=0.3548
+  KD effect: -0.19 pp  [-1.16, +0.78] 95% CI
+  Wilcoxon W=6.0, p=0.8125
+  Cohen's d=-0.154 (negligible)
+  → No significant difference
+
+--- OPSD-WIND ---
+  Task-only nMAE: [0.3275 0.3248 0.3227 0.3225 0.3265] → mean=0.3248
+  KD+AT nMAE:     [0.3232 0.3246 0.3203 0.3241 0.3244] → mean=0.3233
+  KD effect: -0.15 pp  [-0.31, +0.04] 95% CI
+  Wilcoxon W=2.0, p=0.1875
+  Cohen's d=-0.657 (medium)
+  → No significant difference
+
+--- ACN-EV ---
+  Task-only nMAE: [0.7122 0.7323 0.7053 0.6949 0.7289] → mean=0.7147
+  KD+AT nMAE:     [0.9211 0.9178 0.9422 0.9849 0.9437] → mean=0.9419
+  KD effect: +22.72 pp  [+20.05, +25.99] 95% CI
+  Wilcoxon W=0.0, p=0.0625
+  Cohen's d=5.741 (large)
+  → Bootstrap CI excludes zero; KD HARMS student (Wilcoxon p=0.0625)
+
+--- ECL ---
+  Task-only nMAE: [0.1549 0.156  0.1555 0.1583 0.1516] → mean=0.1553
+  KD+AT nMAE:     [0.158  0.162  0.1609 0.1584 0.1493] → mean=0.1577
+  KD effect: +0.25 pp  [-0.03, +0.52] 95% CI
+  Wilcoxon W=2.0, p=0.1875
+  Cohen's d=0.697 (medium)
+  → No significant difference
+
+--- SOLAR-AL ---
+  Task-only nMAE: [0.3212 0.3212 0.3005 0.3311 0.2999] → mean=0.3148
+  KD+AT nMAE:     [0.3252 0.3151 0.3269 0.3316 0.3217] → mean=0.3241
+  KD effect: +0.93 pp  [-0.14, +2.03] 95% CI
+  Wilcoxon W=3.0, p=0.3125
+  Cohen's d=0.663 (medium)
+  → No significant difference
+
+--- METR-LA ---
+  Task-only nMAE: [0.1836 0.1826 0.1829 0.1843 0.1845] → mean=0.1836
+  KD+AT nMAE:     [0.1831 0.1772 0.1788 0.1774 0.179 ] → mean=0.1791
+  KD effect: -0.45 pp  [-0.61, -0.25] 95% CI
+  Wilcoxon W=0.0, p=0.0625
+  Cohen's d=-1.839 (large)
+  → Bootstrap CI excludes zero; KD HELPS student (Wilcoxon p=0.0625)
+
+--- PEMS-BAY ---
+  Task-only nMAE: [0.0579 0.0581 0.057  0.0575 0.0577] → mean=0.0576
+  KD+AT nMAE:     [0.0578 0.0582 0.057  0.0572 0.0572] → mean=0.0575
+  KD effect: -0.02 pp  [-0.04, +0.00] 95% CI
+  Wilcoxon W=1.5, p=0.1975
+  Cohen's d=-0.664 (medium)
+  → No significant difference
+
+--- PEMS03 ---
+  Task-only nMAE: [0.1394 0.1393 0.1404 0.1401 0.1398] → mean=0.1398
+  KD+AT nMAE:     [0.1419 0.1423 0.1417 0.1416 0.1417] → mean=0.1418
+  KD effect: +0.20 pp  [+0.15, +0.26] 95% CI
+  Wilcoxon W=0.0, p=0.0625
+  Cohen's d=2.891 (large)
+  → Bootstrap CI excludes zero; KD HARMS student (Wilcoxon p=0.0625)
+
+--- PEMS04 ---
+  Task-only nMAE: [0.1985 0.1994 0.1917 0.1938 0.1981] → mean=0.1963
+  KD+AT nMAE:     [0.2003 0.1968 0.1956 0.1983 0.1992] → mean=0.1980
+  KD effect: +0.17 pp  [-0.06, +0.37] 95% CI
+  Wilcoxon W=3.0, p=0.3125
+  Cohen's d=0.620 (medium)
+  → No significant difference
+

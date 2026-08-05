@@ -1,0 +1,92 @@
+# Experiment matrix for Paper 3's analysis layer.
+#
+# Run lightweight analysis from local Mac:
+#   python paper3/analysis/scripts/build_mlj_artifacts.py
+#
+# Run heavy training on DGX from /workspace/STC-code with conda env chronos_env.
+
+paper_safe_now:
+  - id: gate-diagnostics
+    purpose: "Quantify teacher advantage and KD gain across existing ST-Chronos result artifacts."
+    source_files:
+      - paper2_STC/STC-code/results/multiseed_summary.json
+      - paper2_STC/STC-code/results/opsd_wind_kdat_opsd10_rerun.json
+      - paper2_STC/STC-code/results/summary_table.csv
+    output:
+      - paper3/analysis/results/gate_evidence.csv
+      - paper3/figures/fig2_teacher_advantage_vs_kd_gain.pdf
+
+  - id: ablation-heatmaps
+    purpose: "Separate output KD from attention-transfer weight on ECL and ACN-EV."
+    source_files:
+      - paper2_STC/STC-code/results/ab_sensitivity.json
+    output:
+      - paper3/analysis/results/ablation_grid_long.csv
+      - paper3/figures/fig3_ablation_heatmaps.pdf
+
+  - id: chronos2-teacher-candidates
+    purpose: "Show that teacher quality is teacher-family and domain dependent."
+    source_files:
+      - paper2_STC/STC-code/results/tsfm/summary_chronos2_all_c168.json
+    output:
+      - paper3/analysis/results/chronos2_teacher_candidates.csv
+
+  - id: efficiency-pareto
+    purpose: "Show why compact students remain useful even when KD is disabled."
+    source_files:
+      - paper2_STC/STC-code/results/tsfm/combined_algorithm_benchmark_with_chronos2.csv
+    output:
+      - paper3/figures/fig4_accuracy_latency_pareto.pdf
+
+dgx_required_before_submission:
+  - id: traffic-multiseed
+    datasets: [metr-la, pems-bay, pems03, pems04]
+    seeds: [0, 1, 2, 3, 4]
+    commands:
+      - "conda run -n chronos_env python scripts/run_multiseed_parallel.py --datasets metr-la pems-bay pems03 pems04 --variants attn_baseline attn_kdat --seeds 0 1 2 3 4"
+      - "conda run -n chronos_env python scripts/aggregate_multiseed.py"
+    required_for_claim: "Cross-domain robustness beyond energy datasets."
+
+  - id: output-only-kd-all-datasets
+    datasets: [sdwpf, opsd-wind, acn-ev, ecl, solar-al, metr-la, pems-bay, pems03, pems04]
+    alpha_values: [0.1, 0.5, 1.0]
+    beta_values: [0.0]
+    command_pattern: "conda run -n chronos_env python scripts/train_distill_attention.py --dataset {dataset} --normalize {normalization_flags} --alpha {alpha} --beta 0.0 --seed {seed}"
+    required_for_claim: "Output-teacher miscalibration is a broader mechanism, not only an ACN-EV anecdote."
+
+  - id: chronos2-distillation-probes
+    datasets: [sdwpf, opsd-wind, acn-ev, ecl, solar-al]
+    teacher: amazon/chronos-2
+    commands:
+      - "conda run -n chronos_env python scripts/cache_chronos2_forecasts.py --dataset {dataset} --context-length 168 --prediction-length 12"
+      - "conda run -n chronos_env python scripts/train_distill_attention.py --dataset {dataset} --teacher-cache data/{dataset}/chronos2_cache_c168.pt --alpha 0.1 --beta 0.0 --seed {seed}"
+      - "conda run -n chronos_env python scripts/train_distill_attention.py --dataset {dataset} --teacher-cache data/{dataset}/chronos2_cache_c168.pt --alpha 0.5 --beta 0.0 --seed {seed}"
+    required_for_claim: "Teacher-family sensitivity and stronger-teacher rescue test."
+
+  - id: gate-threshold-sensitivity
+    inputs:
+      - paper3/analysis/results/gate_evidence.csv
+    thresholds: [-0.05, -0.02, 0.00, 0.02, 0.05]
+    required_for_claim: "The proposed gate is stable under reasonable margins."
+
+  - id: statistical-tests
+    tests: [paired-bootstrap, wilcoxon-signed-rank, effect-size]
+    inputs:
+      - paper2_STC/STC-code/results/multiseed_summary.json
+      - future traffic multiseed summaries
+    required_for_claim: "KD gain and harm are statistically characterized."
+
+reviewer_risk_experiments:
+  - id: teacher-family-breadth
+    candidate_teachers: [ST-Chronos, Chronos-2, Moirai, TimesFM]
+    note: "At least two teacher families are needed for a stronger MLJ submission."
+
+  - id: calibration-diagnostics
+    diagnostics: [residual-bias, error-correlation, prediction-interval-coverage]
+    note: "Use this to connect teacher-quality gate to calibration rather than only accuracy."
+
+  - id: overlap-audit
+    purpose: "Separate Paper 3 novelty from Paper 2 ST-Chronos engineering contribution."
+    output:
+      - cover-letter-overlap-paragraph
+      - supplementary-overlap-table

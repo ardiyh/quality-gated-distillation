@@ -1,0 +1,10 @@
+dataset,domain,model,nmae,mase,latency_ms,params,note
+acn-ev,energy,Chronos2-Default,0.28278059668115135,0.06721955609448174,117.37865861490832,119477664,Pure Chronos2 default predict_df on original-scale data; no spatial adapter.
+ecl,energy,Chronos2-Default,0.06057335089283092,0.0437665282508325,820.5075428284381,119477664,Pure Chronos2 default predict_df on original-scale data; no spatial adapter.
+opsd-wind,energy,Chronos2-Default,0.22667640556988777,0.23948541479224936,16.873850902503857,119477664,Pure Chronos2 default predict_df on original-scale data; no spatial adapter.
+sdwpf,energy,Chronos2-Default,0.30331293431759726,1.2599691366322843,294.2848794362184,119477664,Pure Chronos2 default predict_df on original-scale data; no spatial adapter.
+solar-al,energy,Chronos2-Default,0.18132007535721692,0.28859492588107777,310.4133258687186,119477664,Pure Chronos2 default predict_df on original-scale data; no spatial adapter.
+metr-la,traffic,Chronos2-Default,0.10809054407255053,0.4918152823923663,460.6365836367046,119477664,Pure Chronos2 default predict_df on original-scale data; no spatial adapter.
+pems-bay,traffic,Chronos2-Default,0.03637787346512779,0.389541955121377,732.1201716303797,119477664,Pure Chronos2 default predict_df on original-scale data; no spatial adapter.
+pems03,traffic,Chronos2-Default,0.12487493953229788,0.2464008211465574,792.880445532979,119477664,Pure Chronos2 default predict_df on original-scale data; no spatial adapter.
+pems04,traffic,Chronos2-Default,0.1309013535087918,0.27791978797687267,675.8757170113324,119477664,Pure Chronos2 default predict_df on original-scale data; no spatial adapter.

@@ -1,0 +1,14 @@
+{
+  "dataset": "solar-al",
+  "model": "MOIRAI-1.0-R-base",
+  "mae": 2.9376747608184814,
+  "rmse": 6.048922061920166,
+  "mape": 397.12960720062256,
+  "nmae": 0.5677478313446045,
+  "mase": 4.942955861032581,
+  "latency_ms": 10.068009381116637,
+  "params": 311000000,
+  "context_length": 12,
+  "horizon_length": 12,
+  "windows": 1000
+}

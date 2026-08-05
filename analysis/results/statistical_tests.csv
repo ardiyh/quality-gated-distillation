@@ -1,0 +1,10 @@
+dataset,n_seeds,task_mean,kd_mean,kd_effect_pp,wilcoxon_stat,p_value,significant,cohens_d,effect_magnitude,bootstrap_ci_lo,bootstrap_ci_hi,interpretation
+sdwpf,5,0.3567,0.3548,-0.19,6.0,0.8125,No,-0.154,negligible,-1.16,+0.78,No significant difference
+opsd-wind,5,0.3248,0.3233,-0.15,2.0,0.1875,No,-0.657,medium,-0.31,+0.04,No significant difference
+acn-ev,5,0.7147,0.9419,+22.72,0.0,0.0625,No,5.741,large,+20.05,+25.99,Bootstrap CI excludes zero; KD HARMS student (Wilcoxon p=0.0625)
+ecl,5,0.1553,0.1577,+0.25,2.0,0.1875,No,0.697,medium,-0.03,+0.52,No significant difference
+solar-al,5,0.3148,0.3241,+0.93,3.0,0.3125,No,0.663,medium,-0.14,+2.03,No significant difference
+metr-la,5,0.1836,0.1791,-0.45,0.0,0.0625,No,-1.839,large,-0.61,-0.25,Bootstrap CI excludes zero; KD HELPS student (Wilcoxon p=0.0625)
+pems-bay,5,0.0576,0.0575,-0.02,1.5,0.1975,No,-0.664,medium,-0.04,+0.00,No significant difference
+pems03,5,0.1398,0.1418,+0.20,0.0,0.0625,No,2.891,large,+0.15,+0.26,Bootstrap CI excludes zero; KD HARMS student (Wilcoxon p=0.0625)
+pems04,5,0.1963,0.1980,+0.17,3.0,0.3125,No,0.620,medium,-0.06,+0.37,No significant difference

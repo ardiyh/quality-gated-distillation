@@ -1,0 +1,14 @@
+{
+  "dataset": "sdwpf",
+  "model": "MOIRAI-1.0-R-base",
+  "mae": 178.77389526367188,
+  "rmse": 288.9071960449219,
+  "mape": 24.650099873542786,
+  "nmae": 0.30822789669036865,
+  "mase": 2.5742601588937544,
+  "latency_ms": 10.041636284925096,
+  "params": 311000000,
+  "context_length": 12,
+  "horizon_length": 12,
+  "windows": 1000
+}

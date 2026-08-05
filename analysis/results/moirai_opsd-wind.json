@@ -1,0 +1,14 @@
+{
+  "dataset": "opsd-wind",
+  "model": "MOIRAI-1.0-R-base",
+  "mae": 1118.1558837890625,
+  "rmse": 2403.83203125,
+  "mape": 32.620441913604736,
+  "nmae": 0.28575554490089417,
+  "mase": 7.687405078086463,
+  "latency_ms": 23.01047246474773,
+  "params": 311000000,
+  "context_length": 12,
+  "horizon_length": 12,
+  "windows": 1000
+}

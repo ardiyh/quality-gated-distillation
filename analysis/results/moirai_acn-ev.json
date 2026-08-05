@@ -1,0 +1,14 @@
+{
+  "dataset": "acn-ev",
+  "model": "MOIRAI-1.0-R-base",
+  "mae": 0.00372501858510077,
+  "rmse": 0.035061001777648926,
+  "mape": 18.76586675643921,
+  "nmae": 0.4239433705806732,
+  "mase": 3.281080698720424,
+  "latency_ms": 9.595978270571392,
+  "params": 311000000,
+  "context_length": 12,
+  "horizon_length": 12,
+  "windows": 1000
+}

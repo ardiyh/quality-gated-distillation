@@ -1,0 +1,14 @@
+{
+  "dataset": "solar-al",
+  "model": "TimesFM-2.5-200M",
+  "mae": 2.1677377223968506,
+  "rmse": 4.833498001098633,
+  "mape": 223.41513061523438,
+  "nmae": 0.4189464747905731,
+  "mase": 3.647453429159584,
+  "latency_ms": 69.23556631194882,
+  "params": 200000000,
+  "context_length": 12,
+  "horizon_length": 12,
+  "windows": 1000
+}
