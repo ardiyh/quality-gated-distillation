@@ -1,10 +1,10 @@
-dataset,n_seeds,task_mean,kd_mean,kd_effect_pp,wilcoxon_stat,p_value,significant,cohens_d,effect_magnitude,bootstrap_ci_lo,bootstrap_ci_hi,interpretation
-sdwpf,5,0.3567,0.3548,-0.19,6.0,0.8125,No,-0.154,negligible,-1.16,+0.78,No significant difference
-opsd-wind,5,0.3248,0.3233,-0.15,2.0,0.1875,No,-0.657,medium,-0.31,+0.04,No significant difference
-acn-ev,5,0.7147,0.9419,+22.72,0.0,0.0625,No,5.741,large,+20.05,+25.99,Bootstrap CI excludes zero; KD HARMS student (Wilcoxon p=0.0625)
-ecl,5,0.1553,0.1577,+0.25,2.0,0.1875,No,0.697,medium,-0.03,+0.52,No significant difference
-solar-al,5,0.3148,0.3241,+0.93,3.0,0.3125,No,0.663,medium,-0.14,+2.03,No significant difference
-metr-la,5,0.1836,0.1791,-0.45,0.0,0.0625,No,-1.839,large,-0.61,-0.25,Bootstrap CI excludes zero; KD HELPS student (Wilcoxon p=0.0625)
-pems-bay,5,0.0576,0.0575,-0.02,1.5,0.1975,No,-0.664,medium,-0.04,+0.00,No significant difference
-pems03,5,0.1398,0.1418,+0.20,0.0,0.0625,No,2.891,large,+0.15,+0.26,Bootstrap CI excludes zero; KD HARMS student (Wilcoxon p=0.0625)
-pems04,5,0.1963,0.1980,+0.17,3.0,0.3125,No,0.620,medium,-0.06,+0.37,No significant difference
+dataset,domain,n_seeds,task_mean,kd_mean,effect_pp,cohens_d,bootstrap_ci_lo_pp,bootstrap_ci_hi_pp,reading,source
+sdwpf,energy,5,0.3528,0.359,0.622,2.87,0.436,0.77,neutral,rev1_batchG
+opsd-wind,energy,5,0.32399999999999995,0.32328,-0.072,-0.969,-0.124,-0.006,neutral,rev1_batchA_graphfix
+acn-ev,energy,5,0.7225400000000001,0.91694,19.44,33.15,18.966,19.88,harmful,rev1_batchA_graphfix
+ecl,energy,5,0.1588,0.1577,-0.118,-0.36,-0.362,0.156,neutral,rev1_batchG
+solar-al,energy,5,0.3187,0.3221,0.336,0.44,-0.25,0.938,neutral,rev1_batchG
+metr-la,traffic,5,0.184,0.181,-0.306,-4.231,-0.36,-0.252,neutral,rev1_batchG
+pems-bay,traffic,5,0.0575,0.0574,-0.012,-0.239,-0.05,0.028,neutral,rev1_batchG
+pems03,traffic,5,0.1403,0.1418,0.15,2.343,0.102,0.2,neutral,rev1_batchG
+pems04,traffic,5,0.1948,0.1974,0.256,1.402,0.114,0.394,neutral,rev1_batchG

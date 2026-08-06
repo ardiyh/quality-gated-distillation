@@ -1,0 +1,6 @@
+tau_pp,n_blocked,n_correct,accuracy,false_positive,false_negative,blocked_datasets
+0.0,4,8,0.889,0,1,acn-ev pems03 sdwpf solar-al
+0.5,4,8,0.889,0,1,acn-ev pems03 sdwpf solar-al
+1.0,5,7,0.778,1,1,acn-ev ecl pems03 sdwpf solar-al
+1.5,8,6,0.667,3,0,acn-ev ecl metr-la pems-bay pems03 pems04 sdwpf solar-al
+2.0,9,5,0.556,4,0,acn-ev ecl metr-la opsd-wind pems-bay pems03 pems04 sdwpf solar-al
