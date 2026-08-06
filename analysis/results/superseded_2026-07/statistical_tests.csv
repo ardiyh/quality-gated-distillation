@@ -1,0 +1,10 @@
+dataset,domain,n_seeds,task_mean,kd_mean,effect_pp,cohens_d,bootstrap_ci_lo_pp,bootstrap_ci_hi_pp,reading,source
+sdwpf,energy,5,0.3528,0.359,0.622,2.87,0.436,0.77,neutral,rev1_batchG
+opsd-wind,energy,5,0.32399999999999995,0.32328,-0.072,-0.969,-0.124,-0.006,neutral,rev1_batchA_graphfix
+acn-ev,energy,5,0.7225400000000001,0.91694,19.44,33.15,18.966,19.88,harmful,rev1_batchA_graphfix
+ecl,energy,5,0.1588,0.1577,-0.118,-0.36,-0.362,0.156,neutral,rev1_batchG
+solar-al,energy,5,0.3187,0.3221,0.336,0.44,-0.25,0.938,neutral,rev1_batchG
+metr-la,traffic,5,0.184,0.181,-0.306,-4.231,-0.36,-0.252,neutral,rev1_batchG
+pems-bay,traffic,5,0.0575,0.0574,-0.012,-0.239,-0.05,0.028,neutral,rev1_batchG
+pems03,traffic,5,0.1403,0.1418,0.15,2.343,0.102,0.2,neutral,rev1_batchG
+pems04,traffic,5,0.1948,0.1974,0.256,1.402,0.114,0.394,neutral,rev1_batchG
