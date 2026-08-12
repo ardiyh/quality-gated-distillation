@@ -1,0 +1,52 @@
+cff-version: 1.2.0
+message: >-
+  If you use this code or the evidence ledger, please cite the method article
+  below.
+title: "Quality-Gated Distillation — experiment and analysis code"
+abstract: >-
+  Experiment code, configuration files, and the version-controlled evidence
+  ledger behind Quality-Gated Distillation (QGD), a protocol for screening a
+  time-series foundation-model teacher before distilling from it.
+type: software
+license: MIT
+repository-code: "https://github.com/ardiyh/quality-gated-distillation"
+authors:
+  - family-names: Hilmi
+    given-names: Ardi Yusri
+    affiliation: >-
+      Department of Computer Science and Electronics, Faculty of Mathematics
+      and Natural Sciences, Universitas Gadjah Mada
+    email: ardi.y.h@mail.ugm.ac.id
+  - family-names: Winarko
+    given-names: Edi
+    affiliation: >-
+      Department of Computer Science and Electronics, Faculty of Mathematics
+      and Natural Sciences, Universitas Gadjah Mada
+    email: ewinarko@ugm.ac.id
+  - family-names: Wibowo
+    given-names: Moh Edi
+    affiliation: >-
+      Department of Computer Science and Electronics, Faculty of Mathematics
+      and Natural Sciences, Universitas Gadjah Mada
+  - family-names: Dharmawan
+    given-names: Andi
+    affiliation: >-
+      Department of Computer Science and Electronics, Faculty of Mathematics
+      and Natural Sciences, Universitas Gadjah Mada
+preferred-citation:
+  type: article
+  title: >-
+    Quality-gated distillation: a protocol for deciding when (and when not) to
+    trust a foundation teacher
+  journal: MethodsX
+  year: 2026
+  status: submitted
+  authors:
+    - family-names: Hilmi
+      given-names: Ardi Yusri
+    - family-names: Winarko
+      given-names: Edi
+    - family-names: Wibowo
+      given-names: Moh Edi
+    - family-names: Dharmawan
+      given-names: Andi

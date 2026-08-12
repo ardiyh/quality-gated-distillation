@@ -1,0 +1,46 @@
+dataset,domain,model,nmae,source
+sdwpf,energy,task-only student (Student-Attn),0.3528,rev1_batchA
+sdwpf,energy,Chronos-GAT teacher,0.3744637966156006,rev1_batchA_corrected
+sdwpf,energy,Moirai-1.0-R-base,0.30822789669036865,moirai_sdwpf.json
+sdwpf,energy,TimesFM-2.5-200M,0.2613856792449951,timesfm_sdwpf.json
+sdwpf,energy,Chronos-2 (c12),,NOT VENDORED
+opsd-wind,energy,task-only student (Student-Attn),0.324,rev1_batchA
+opsd-wind,energy,Chronos-GAT teacher,0.2908771336078644,rev1_batchA_graphfix
+opsd-wind,energy,Moirai-1.0-R-base,0.28575554490089417,moirai_opsd-wind.json
+opsd-wind,energy,TimesFM-2.5-200M,0.22765488922595978,timesfm_opsd-wind.json
+opsd-wind,energy,Chronos-2 (c12),,NOT VENDORED
+acn-ev,energy,task-only student (Student-Attn),0.72254,rev1_batchA
+acn-ev,energy,Chronos-GAT teacher,1.3148283958435059,rev1_batchA_graphfix
+acn-ev,energy,Moirai-1.0-R-base,0.4239433705806732,moirai_acn-ev.json
+acn-ev,energy,TimesFM-2.5-200M,0.36630624532699585,timesfm_acn-ev.json
+acn-ev,energy,Chronos-2 (c12),,NOT VENDORED
+ecl,energy,task-only student (Student-Attn),0.15884,rev1_batchA
+ecl,energy,Chronos-GAT teacher,0.14729098975658417,rev1_batchA_corrected
+ecl,energy,Moirai-1.0-R-base,0.4631597697734833,moirai_ecl.json
+ecl,energy,TimesFM-2.5-200M,0.4319646954536438,timesfm_ecl.json
+ecl,energy,Chronos-2 (c12),,NOT VENDORED
+solar-al,energy,task-only student (Student-Attn),0.3187,rev1_batchA
+solar-al,energy,Chronos-GAT teacher,0.39497867226600647,rev1_batchA_corrected
+solar-al,energy,Moirai-1.0-R-base,0.5677478313446045,moirai_solar-al.json
+solar-al,energy,TimesFM-2.5-200M,0.4189464747905731,timesfm_solar-al.json
+solar-al,energy,Chronos-2 (c12),,NOT VENDORED
+metr-la,traffic,task-only student (Student-Attn),0.18404,rev1_batchA
+metr-la,traffic,Chronos-GAT teacher,0.12810185551643372,rev1_batchA_corrected
+metr-la,traffic,Moirai-1.0-R-base,0.1554,rev1_batchC
+metr-la,traffic,TimesFM-2.5-200M,,not run: projected ~7 GPU-h per dataset
+metr-la,traffic,Chronos-2 (c12),0.1461,rev1_batchC
+pems-bay,traffic,task-only student (Student-Attn),0.057479999999999996,rev1_batchA
+pems-bay,traffic,Chronos-GAT teacher,0.04115323722362518,rev1_batchA_corrected
+pems-bay,traffic,Moirai-1.0-R-base,0.024,rev1_batchC
+pems-bay,traffic,TimesFM-2.5-200M,,not run: projected ~7 GPU-h per dataset
+pems-bay,traffic,Chronos-2 (c12),0.0225,rev1_batchC
+pems03,traffic,task-only student (Student-Attn),0.14026,rev1_batchA
+pems03,traffic,Chronos-GAT teacher,0.14077647030353546,rev1_batchA_corrected
+pems03,traffic,Moirai-1.0-R-base,0.185,rev1_batchC
+pems03,traffic,TimesFM-2.5-200M,,not run: projected ~7 GPU-h per dataset
+pems03,traffic,Chronos-2 (c12),0.166,rev1_batchC
+pems04,traffic,task-only student (Student-Attn),0.19482,rev1_batchA
+pems04,traffic,Chronos-GAT teacher,0.1860123872756958,rev1_batchA_corrected
+pems04,traffic,Moirai-1.0-R-base,0.1546,rev1_batchC
+pems04,traffic,TimesFM-2.5-200M,,not run: projected ~7 GPU-h per dataset
+pems04,traffic,Chronos-2 (c12),0.1409,rev1_batchC

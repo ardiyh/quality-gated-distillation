@@ -6,8 +6,11 @@ Code, configuration files, and the evidence ledger behind:
 > Ardi Yusri Hilmi, Edi Winarko, Moh Edi Wibowo, Andi Dharmawan
 > Department of Computer Science and Electronics, Universitas Gadjah Mada
 
-Regenerating the analysis artifacts reproduces the paper's Table 2 on all nine
-datasets, and the headline correlation at r = 0.991.
+Regenerating the analysis artifacts reproduces the paper's gate table on all nine
+datasets and the headline correlation at r = 0.963 (Pearson, validation split,
+n = 9). Read the split label before comparing that number against anything: the
+same correlation on the test split is r = 0.991, and earlier drafts of this file
+quoted the test figure while the paper quoted the validation one.
 
 ---
 
@@ -27,46 +30,75 @@ produced it and from what input?** The map below answers that for every artifact
 
 ## From paper artifact to script
 
-Verified against `analysis/scripts/` in the manuscript repository.
+Table numbers follow the MethodsX submission. One command rebuilds every CSV
+below from the vendored artifacts:
 
-| Paper artifact | Produced by | Output file |
-|---|---|---|
-| Fig. 1 — quality-gate pipeline | `build_mlj_artifacts.py::plot_pipeline` | `fig1_quality_gate_pipeline.pdf` |
-| Fig. 3 — α/β ablation heatmaps | `build_mlj_artifacts.py::plot_ablation_heatmaps` | `fig3_ablation_heatmaps.pdf` |
-| Fig. 4 — teacher advantage vs KD gain | `build_mlj_artifacts.py::plot_gate_scatter` | `fig4_teacher_advantage_vs_kd_gain.pdf` |
-| Fig. 5 — accuracy/latency trade-off | `build_mlj_artifacts.py::plot_pareto` | `fig5_accuracy_latency_pareto.pdf` |
-| Gate evidence (feeds Table 2, Fig. 4) | `build_mlj_artifacts.py::build_gate_evidence` | `results/gate_evidence.csv` |
-| Tables 6–7 — α/β grids | `build_mlj_artifacts.py::build_ablation_long` | `results/ablation_grid_long.csv` |
-| Table 8 — gate-threshold sweep | `gate_threshold_sweep.py` | `results/gate_threshold_sweep.csv` |
-| Table 5 — per-dataset significance | `statistical_tests.py` | `results/statistical_tests.csv`, `statistical_tests_summary.txt` |
-| Leave-one-out correlation robustness | `loo_correlation_robustness.py` | `results/loo_correlation_robustness.csv` |
-| Table 9 — cross-family diagnostics | `evaluate_moirai.py`, `evaluate_timesfm.py` | `results/moirai_*.json`, `results/timesfm_*.json` |
-| Chronos-2 teacher candidates | `build_mlj_artifacts.py::build_chronos2_candidates` | `results/chronos2_teacher_candidates.csv` |
+```bash
+python3 analysis/scripts/rebuild_ledger.py
+```
 
-Fig. 2 is drawn in the manuscript source, not generated here.
+| Paper artifact | Output file |
+|---|---|
+| Table 2 — gate statistics and decisions | `results/gate_evidence.csv` (both splits, labelled) |
+| Table 3 — student outcomes with and without KD | `results/student_outcomes.csv` |
+| Table 4 — effect sizes and bootstrap intervals | `results/statistical_tests.csv` |
+| Table 5 — margin (τ) sensitivity sweep | `results/tau_sweep.csv` |
+| Table 6 — α/β sensitivity grid | `results/ablation_grid_long.csv` |
+| Table 7 — cross-family teacher screening | `results/cross_family.csv` |
+| Table 9 — task-trained baseline gap | `results/baselines.csv` |
+| Leave-one-out correlation robustness | `results/loo_correlation_robustness.csv` |
 
-### Dependency order
+Table 1 is a description of the datasets and Table 8 is a narrative account of
+the three provenance faults; neither is computed. Figures 1 and 2 are schematics
+drawn in the manuscript source. Figure 3 is plotted from the same gate evidence
+as Table 2 and Figure 4 from the same grid as Table 6.
 
-`gate_threshold_sweep.py` and `loo_correlation_robustness.py` both read
-`results/gate_evidence.csv`, so `build_mlj_artifacts.py` must run first.
+The zero-shot candidate evaluations that feed Table 7 are run by
+`evaluate_moirai.py` and `evaluate_timesfm.py`, which write
+`results/{moirai,timesfm}_<dataset>.json`; `rebuild_ledger.py` reads those and
+the vendored traffic screening into one table.
+
+### One column this repository cannot reproduce
+
+The Chronos-2 entries for the five energy datasets in Table 7 come from a
+context-12 run whose per-dataset outputs were never exported from the training
+host. What is archived here under `analysis/results/upstream/tsfm/` is the
+context-168 benchmark, which is a different configuration and gives different
+numbers. `cross_family.csv` marks those five cells `NOT VENDORED` rather than
+quietly substituting the context-168 values, and the paper's data availability
+statement says the same. Everything else in the table traces to a file here.
 
 ---
 
 ## Two things a reader should know before trusting an output
 
-**1. The raw experimental results are inherited, not computed here.** The analysis
-layer derives the paper's tables and figures from four files produced by the
-ST-Chronos training runs: `multiseed_summary.json` (Table 2, Fig. 4, and from
-those Table 8 and the leave-one-out check), `ab_sensitivity.json` (Tables 6–7,
-Fig. 3), `summary_chronos2_all_c168.json` (Table 9), and
-`combined_algorithm_benchmark_with_chronos2.csv` (Fig. 5). They live under
-`analysis/results/upstream/`. Anything in this repository can be recomputed from
-them; they themselves come from the training code in `src/`. The ST-Chronos tree
-they were taken from is tagged `paper3-qgd-source` (commit `2302e8b`), so the
-upstream revision is named rather than implied — with the one documented
-exception that ACN-EV was reconciled forward from the revision artifacts.
+**1. The raw experimental results are inherited, not computed here.** The
+analysis layer derives the paper's tables from the run artifacts under
+`analysis/results/upstream/`, chiefly the seven `rev1_batch*.json` files that
+record the revision reruns: the matched-config five-seed KD comparison
+(`rev1_batchG`), the post-adjacency-fix teacher retrain for ACN-EV and OPSD-Wind
+(`rev1_batchA_graphfix`), the gate statistics on both splits
+(`rev1_batchA_corrected`), the α/β grid and traffic screening (`rev1_batchC`),
+and the task-trained baselines (`rev1_batchB`). Those come in turn from the
+training code in `src/`. The ST-Chronos tree they were taken from is tagged
+`paper3-qgd-source` (commit `2302e8b`), so the upstream revision is named rather
+than implied.
 
-**2. A shipped artifact can be stale, and one was.** `build_gate_evidence()` reads teacher nMAE from a hardcoded table, and its ACN-EV entry sat one correction behind the paper for a while: it held the value from a teacher trained on a pre-fix adjacency graph. Recomputing the headline correlation from it gave r = 0.987 against the published 0.991. It is fixed, and the revision artifacts it was reconciled against are vendored under `analysis/results/upstream/revision_artifacts/` so the correction can be checked rather than taken on trust. `docs/RELEASE_BLOCKERS.md` has the full account. The remaining eight entries of that table are still a snapshot: verify before trusting, which is the whole point.
+**2. A shipped artifact can be stale, and one was.** The first version of this
+repository built its gate evidence with `build_mlj_artifacts.py`, which read
+teacher nMAE from a hardcoded table. The ACN-EV entry in that table sat one
+correction behind the paper: it held the value from a teacher trained on a
+pre-fix adjacency graph, and eight of nine rows of the shipped
+`statistical_tests.csv` disagreed with the published effect table, two of them
+in sign. That is the failure the paper itself is about, reproduced in its own
+supplementary code.
+
+The fix was to stop deriving the ledger from a hardcoded snapshot.
+`rebuild_ledger.py` now assembles every CSV from the revision artifacts vendored
+under `analysis/results/upstream/revision_artifacts/`, each row carrying the
+artifact it came from in a `source` column, and the superseded July generation
+is kept under `analysis/results/superseded_2026-07/` rather than deleted so the
+two can be compared. `docs/RELEASE_BLOCKERS.md` has the full account.
 
 ---
 
@@ -99,7 +131,12 @@ pip install -r requirements.txt
 
 ## Citation
 
-Add once the paper has a DOI.
+See `CITATION.cff`. The DOI is added once the method article is published; until
+then cite the preprint metadata in that file.
+
+## License
+
+MIT, see `LICENSE`. The manuscript itself is published open access under CC BY.
 
 ## Contact
 

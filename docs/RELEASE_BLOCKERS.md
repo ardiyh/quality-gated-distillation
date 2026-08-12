@@ -2,6 +2,39 @@
 
 All blockers are closed. This file records what was wrong and how it was fixed.
 
+---
+
+## Update, 12 August 2026 — read this before the sections below
+
+The account below is accurate about the faults but quotes the numbering and the
+values of an earlier draft. Against the MethodsX submission as it now stands:
+
+- **Table numbers changed.** The submission numbers its tables 1-9 in the order
+  the .docx presents them: 2 is the gate table, 3 the student outcomes, 4 the
+  effect sizes, 5 the τ sweep, 6 the α/β grid, 7 the cross-family screening,
+  9 the baseline gap. References to "Table 2 / Table 5 / Table 8" below follow
+  the older draft.
+- **The headline correlation is r = 0.963**, Pearson on the **validation**
+  split, which is where the paper computes the gate. The r = 0.991 quoted below
+  is the same correlation on the test split. Both are in
+  `results/loo_correlation_robustness.csv`, split-labelled.
+- **The ACN-EV KD effect is +19.44 pp** over five seeds (Cohen's d = 33.15,
+  95% CI [18.97, 19.88]), re-estimated at +20.06 pp over ten seeds. The 19.28 pp
+  below is from the pre-rerun arrays.
+- **The student values below are the `attn_published` means.** The submission
+  reports the matched-configuration means instead (SDWPF 35.28 rather than
+  35.67, and so on for all nine), which is what `student_outcomes.csv` now
+  emits.
+- **The hardcoded snapshot is no longer the source.** `rebuild_ledger.py`
+  assembles every CSV from the vendored revision artifacts with a `source`
+  column per row, so the "verify before trusting" caveat at the end of the first
+  section no longer describes the shipped ledger.
+
+One gap is now recorded rather than closed: the Chronos-2 entries for the five
+energy datasets in Table 7 came from a context-12 run whose per-dataset outputs
+were never exported from the training host. `cross_family.csv` marks them
+`NOT VENDORED`, and the paper's data availability statement says so.
+
 
 ---
 

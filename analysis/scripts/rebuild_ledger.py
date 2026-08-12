@@ -27,6 +27,8 @@ import json
 import pathlib
 import shutil
 
+from statistics import stdev
+
 from scipy.stats import pearsonr, spearmanr
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -73,14 +75,15 @@ def effect(ds: str) -> dict:
         return {"effect_pp": v["effect_pp"], "cohens_d": v["cohens_d"],
                 "ci_lo": v["ci95_pp"][0], "ci_hi": v["ci95_pp"][1],
                 "task_mean": v["task_only_matched_config_mean"],
-                "kd_mean": v["kd_at_mean"], "source": "rev1_batchG"}
+                "kd_mean": v["kd_at_mean"], "kd_std": v["kd_at_std"],
+                "source": "rev1_batchG"}
     v = kd_fix[ds]["n5_seeds_0to4"]
     kd = kd_fix[ds][[k for k in kd_fix[ds] if k.startswith("kd_at_nmae")][0]][:5]
     tk = kd_fix[ds][[k for k in kd_fix[ds] if k.startswith("task_only_nmae")][0]][:5]
     return {"effect_pp": v["effect_pp"], "cohens_d": v["cohens_d"],
             "ci_lo": v["ci95_pp"][0], "ci_hi": v["ci95_pp"][1],
             "task_mean": sum(tk) / len(tk), "kd_mean": sum(kd) / len(kd),
-            "source": "rev1_batchA_graphfix"}
+            "kd_std": stdev(kd), "source": "rev1_batchA_graphfix"}
 
 
 def write(name: str, header: list[str], rows: list[list]) -> None:
@@ -181,7 +184,69 @@ def main() -> None:
     write("ablation_grid_long.csv",
           ["dataset", "alpha", "beta", "nmae_mean", "nmae_std", "n_seeds"], rows)
 
+    # 6. student outcomes: the three columns of the paper's student table, with
+    #    both architectures on the matched configuration
+    parity = json.loads((ART / "rev1_batchA.json").read_text())
+    parity = parity["student_parity"]["per_dataset"]
+    rows = []
+    for d in DATASETS:
+        p = parity[d]
+        rows.append([d, DOMAIN[d], gate[d]["source"],
+                     p["mlp_matched"]["mean"], p["mlp_matched"]["std"],
+                     p["attn_matched"]["mean"], p["attn_matched"]["std"],
+                     eff[d]["kd_mean"], eff[d]["kd_std"], eff[d]["effect_pp"]])
+    write("student_outcomes.csv",
+          ["dataset", "domain", "source", "mlp_task_mean", "mlp_task_std",
+           "attn_task_mean", "attn_task_std", "attn_kd_mean", "attn_kd_std",
+           "effect_pp"], rows)
+
+    # 7. cross-family screening. Long format with an explicit source per cell,
+    #    because the coverage is uneven: TimesFM was never run on traffic, and
+    #    the Chronos-2 energy column of the paper is the one set of numbers this
+    #    repository cannot reproduce - see the note written below.
+    traffic = json.loads((ART / "rev1_batchC.json").read_text())["zero_shot_traffic"]
+    rows = []
+    for d in DATASETS:
+        rows.append([d, DOMAIN[d], "task-only student (Student-Attn)",
+                     parity[d]["attn_matched"]["mean"], "rev1_batchA"])
+        rows.append([d, DOMAIN[d], "Chronos-GAT teacher",
+                     gate[d]["teacher_test"], gate[d]["source"]])
+        for model, key in (("Moirai-1.0-R-base", "moirai"),
+                           ("TimesFM-2.5-200M", "timesfm")):
+            path = RES / f"{key}_{d}.json"
+            if path.exists():
+                rows.append([d, DOMAIN[d], model,
+                             json.loads(path.read_text())["nmae"], path.name])
+            elif d in traffic:
+                val = traffic[d].get(model)
+                rows.append([d, DOMAIN[d], model,
+                             "" if val is None else val,
+                             "rev1_batchC" if val is not None
+                             else "not run: projected ~7 GPU-h per dataset"])
+        c2 = traffic.get(d, {}).get("Chronos-2-c12")
+        rows.append([d, DOMAIN[d], "Chronos-2 (c12)",
+                     "" if c2 is None else c2,
+                     "rev1_batchC" if c2 is not None else "NOT VENDORED"])
+    write("cross_family.csv",
+          ["dataset", "domain", "model", "nmae", "source"], rows)
+
+    # 8. task-trained baselines behind the accuracy-gap table
+    base = json.loads((ART / "rev1_batchB.json").read_text())["baselines"]
+    rows = []
+    for d in DATASETS:
+        for model, v in base.get(d, {}).items():
+            rows.append([d, DOMAIN[d], model, v["mean"], v["std"],
+                         len(v.get("seeds", [])), "rev1_batchB"])
+    write("baselines.csv",
+          ["dataset", "domain", "model", "nmae_mean", "nmae_std", "n_seeds",
+           "source"], rows)
+
     print("\nledger rebuilt from canonical artifacts")
+    print("known gap: the Chronos-2 energy column of the cross-family table is\n"
+          "not reproducible here. The vendored benchmark under upstream/tsfm/\n"
+          "holds the c168 run, and the paper reports c12; the c12 energy shards\n"
+          "were never exported from the training host. cross_family.csv marks\n"
+          "those cells NOT VENDORED rather than filling them in.")
 
 
 if __name__ == "__main__":
