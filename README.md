@@ -129,6 +129,17 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+Then rebuild the ledger and run the tests:
+
+```bash
+python3 analysis/scripts/rebuild_ledger.py
+python3 -m pytest tests/ -q
+```
+
+`rebuild_ledger.py` is deterministic: on a clean checkout it rewrites the CSVs
+byte-identically, so `git status` stays empty. One test skips because it reads a
+training artifact that is not distributed here.
+
 ## Citation
 
 See `CITATION.cff`. The DOI is added once the method article is published; until

@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
-"""Build MLJ-facing tables and figures for Paper 3.
+"""Build the figures for Paper 3, and the July 2026 generation of its tables.
 
-The script is intentionally read-only with respect to Paper 2 artifacts. It
-copies no checkpoint and performs no training. Outputs are deterministic CSVs
-and figures used by the Paper 3 MLJ draft.
+**Do not use this to regenerate the evidence ledger.** `build_gate_evidence()`
+reads teacher nMAE from a hardcoded table, and running it overwrites
+`results/gate_evidence.csv` with the pre-correction generation: an ACN-EV
+teacher trained on the unrepaired adjacency graph, and student means from before
+the matched-configuration rerun. That is how the shipped ledger drifted from the
+manuscript in the first place. `rebuild_ledger.py` is the canonical entry point;
+it assembles every CSV from the vendored revision artifacts with a per-row
+source. Pass --force if you really do want the old table writers to run.
+
+The script is read-only with respect to Paper 2 artifacts. It copies no
+checkpoint and performs no training.
 """
 
 from __future__ import annotations
@@ -11,6 +19,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import sys
 from pathlib import Path
 from typing import Dict, Iterable, List
 
@@ -559,6 +568,14 @@ def write_summary(gate_df: pd.DataFrame, chronos2_df: pd.DataFrame) -> None:
 
 
 def main() -> None:
+    if "--force" not in sys.argv:
+        sys.exit(
+            "Refusing to run: this would overwrite results/gate_evidence.csv "
+            "with the July 2026 generation, which disagrees with the published "
+            "tables.\nUse `python3 analysis/scripts/rebuild_ledger.py` to "
+            "rebuild the ledger, or pass --force if you know you want the old "
+            "writers."
+        )
     ensure_dirs()
     gate_df = build_gate_evidence()
     ablation_df = build_ablation_long()

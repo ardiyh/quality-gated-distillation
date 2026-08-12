@@ -4,7 +4,8 @@ import unittest
 from pathlib import Path
 
 
-MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "evaluate_all.py"
+MODULE_PATH = (Path(__file__).resolve().parents[1]
+               / "src" / "scripts" / "evaluate_all.py")
 SPEC = importlib.util.spec_from_file_location("evaluate_all_module", MODULE_PATH)
 EVALUATE_ALL = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
