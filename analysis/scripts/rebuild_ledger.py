@@ -188,12 +188,17 @@ def main() -> None:
     #    both architectures on the matched configuration
     parity = json.loads((ART / "rev1_batchA.json").read_text())
     parity = parity["student_parity"]["per_dataset"]
+    # rev1_batchA stores the two task-only spreads as population standard
+    # deviations, while every KD spread and every Cohen's d in this ledger uses
+    # the sample estimator. Convert, so one convention holds across the file and
+    # matches the manuscript; all these arms are n = 5.
+    ddof_fix = (5 / 4) ** 0.5
     rows = []
     for d in DATASETS:
         p = parity[d]
         rows.append([d, DOMAIN[d], gate[d]["source"],
-                     p["mlp_matched"]["mean"], p["mlp_matched"]["std"],
-                     p["attn_matched"]["mean"], p["attn_matched"]["std"],
+                     p["mlp_matched"]["mean"], p["mlp_matched"]["std"] * ddof_fix,
+                     p["attn_matched"]["mean"], p["attn_matched"]["std"] * ddof_fix,
                      eff[d]["kd_mean"], eff[d]["kd_std"], eff[d]["effect_pp"]])
     write("student_outcomes.csv",
           ["dataset", "domain", "source", "mlp_task_mean", "mlp_task_std",
