@@ -1,0 +1,76 @@
+{
+  "dataset": "acn-ev",
+  "num_nodes": 52,
+  "test_windows": 42083,
+  "device": "cuda",
+  "kd_seed0_default_checkpoint": 0.9194,
+  "kd_seed0_recompiled_clean_checkpoint": 0.917,
+  "kd_seeds_0to9_default": [
+    0.9194,
+    0.9347,
+    0.9065,
+    0.9185,
+    0.9112,
+    0.9001,
+    0.9183,
+    0.9125,
+    0.9335,
+    0.9172
+  ],
+  "task_only_seeds_0to9": [
+    0.7277,
+    0.7422,
+    0.7134,
+    0.7121,
+    0.7092,
+    0.7011,
+    0.7126,
+    0.7131,
+    0.7053,
+    0.7055
+  ],
+  "claimed_batchA_graphfix_kd": [
+    0.9178,
+    0.9341,
+    0.9083,
+    0.9136,
+    0.9109,
+    0.8985,
+    0.9172,
+    0.9112,
+    0.9329,
+    0.9167
+  ],
+  "claimed_batchF_kd": [
+    0.9096,
+    0.9341,
+    0.9083,
+    0.9136,
+    0.9109,
+    0.8985,
+    0.9172,
+    0.9112,
+    0.9329,
+    0.9167
+  ],
+  "claimed_task_only": [
+    0.7319,
+    0.7385,
+    0.717,
+    0.7143,
+    0.711,
+    0.7023,
+    0.7097,
+    0.7162,
+    0.7102,
+    0.7038
+  ],
+  "checkpoints_written_from_compiled_run": [
+    "best_student_attention_acn-ev_graphfix_seed0_v1.pth",
+    "student_attention_baseline_acn-ev_rev1parity_seed0.pth",
+    "student_attention_baseline_acn-ev_rev1parity_seed1.pth",
+    "student_attention_baseline_acn-ev_rev1parity_seed2.pth",
+    "student_attention_baseline_acn-ev_rev1parity_seed3.pth",
+    "student_attention_baseline_acn-ev_rev1parity_seed4.pth"
+  ]
+}

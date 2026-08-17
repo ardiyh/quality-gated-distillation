@@ -84,9 +84,10 @@ name, so its absence would make the published statement false.
 (~539 MB), `STC-code/results/` (~79 MB). `.gitignore` already blocks these, but do
 not force-add them.
 
-**Internal working files.** `AGENTS.md`, `TASK.md`, `DONE.md`, and the
-`CODEX_*`/`GEMINI_*`/`OPENCODE_*` task and log files. These are multi-agent
-workflow notes, not research artifacts, and several name unrelated in-progress work.
+**Internal working files.** `AGENTS.md`, `TASK.md`, `DONE.md`, and the other
+task and log files at the root of the working repository. These are internal
+workflow notes, not research artifacts, and several name unrelated
+in-progress work.
 
 **Anything naming an unpublished paper or an internal server.** Check
 `STC-code/docs/`, `STC-code/logs/`, and `dgx_backup_push.sh` before copying —
